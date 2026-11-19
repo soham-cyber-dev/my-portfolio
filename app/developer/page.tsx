@@ -55,7 +55,6 @@ export default function DeveloperPage() {
 
   const terminalBottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const executeRef = useRef<(cmd: string) => void>(() => {});
 
   // Minimal initial terminal welcome
   const [entries, setEntries] = useState<TerminalEntry[]>(() => [
@@ -258,10 +257,6 @@ export default function DeveloperPage() {
     },
     [history, router, scrollToBottom]
   );
-
-  useEffect(() => {
-    executeRef.current = handleExecuteCommand;
-  }, [handleExecuteCommand]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

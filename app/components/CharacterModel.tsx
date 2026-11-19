@@ -173,9 +173,8 @@ export default function CharacterModel() {
     const startTime = performance.now();
 
     const animate = () => {
-      if (!running) return;
-      if (!isVisible) {
-        animId = requestAnimationFrame(animate);
+      if (!running || !isVisible) {
+        animId = 0;
         return;
       }
 
@@ -198,16 +197,29 @@ export default function CharacterModel() {
       animId = requestAnimationFrame(animate);
     };
 
-    // Pause Three.js rendering when scrolled away from Hero
+    const startAnimate = () => {
+      if (!animId && running && isVisible) {
+        animId = requestAnimationFrame(animate);
+      }
+    };
+
+    // Pause Three.js rendering completely when scrolled away from Hero
     let observer: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver(([entry]) => {
+        const wasVisible = isVisible;
         isVisible = entry.isIntersecting;
+        if (!wasVisible && isVisible) {
+          startAnimate();
+        } else if (!isVisible && animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
       }, { threshold: 0.05 });
       observer.observe(container);
     }
 
-    animate();
+    startAnimate();
 
     return () => {
       running = false;

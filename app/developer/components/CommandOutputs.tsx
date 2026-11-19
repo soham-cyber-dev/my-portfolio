@@ -51,6 +51,8 @@ export function IdentityOutput() {
           <img
             src={identity.portrait}
             alt={identity.operator}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover object-top"
           />
         </div>
@@ -161,6 +163,8 @@ export function ClientsOutput() {
               <img
                 src={c.image}
                 alt={c.title}
+                loading="lazy"
+                decoding="async"
                 className="max-h-full max-w-full object-contain filter brightness-110"
               />
             </div>

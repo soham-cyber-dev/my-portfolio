@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { X, ArrowUpRight, CheckCircle2, Globe } from "lucide-react";
@@ -313,6 +314,7 @@ export default function WorksWheel() {
     if (!containerEl || !stageEl || !wheelEl) return;
 
     let isRunning = true;
+    let isVisible = false;
     let frameId = 0;
 
     const lenis = (
@@ -395,8 +397,10 @@ export default function WorksWheel() {
     });
 
     const draw = () => {
-      if (!isRunning) return;
-      frameId = requestAnimationFrame(draw);
+      if (!isRunning || !isVisible) {
+        frameId = 0;
+        return;
+      }
 
       // Silky smooth interpolation for cinematic pacing
       currentTurn.current += (targetTurn.current - currentTurn.current) * 0.12;
@@ -457,14 +461,42 @@ export default function WorksWheel() {
 
       const near = clamp(Math.round(t), 0, count - 1);
       setActiveItem((prev) => (prev !== near ? near : prev));
-      setIsRingView(m < 0.4);
+      const ringMode = m < 0.4;
+      setIsRingView((prev) => (prev !== ringMode ? ringMode : prev));
+
+      frameId = requestAnimationFrame(draw);
     };
 
-    frameId = requestAnimationFrame(draw);
+    const startDraw = () => {
+      if (!frameId && isRunning && isVisible) {
+        frameId = requestAnimationFrame(draw);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const wasVisible = isVisible;
+          isVisible = entry.isIntersecting;
+          if (!wasVisible && isVisible) {
+            startDraw();
+          } else if (!isVisible && frameId) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+          }
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(containerEl);
+    }
+
+    startDraw();
 
     return () => {
       isRunning = false;
-      cancelAnimationFrame(frameId);
+      if (observer) observer.disconnect();
+      if (frameId) cancelAnimationFrame(frameId);
       ro.disconnect();
       st.kill();
       if (lenis?.off) {
@@ -490,9 +522,11 @@ export default function WorksWheel() {
       <div className="relative h-screen w-full flex flex-col justify-between overflow-hidden px-6 sm:px-12 md:px-16 lg:px-20 py-8 md:py-10 select-none">
         {/* ── ATMOSPHERIC GENERATED BACKGROUND ── */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <img
+          <Image
             src="/client_works_bg.jpg"
             alt="Client Works Atmospheric Background"
+            fill
+            sizes="100vw"
             className="w-full h-full object-cover object-center select-none filter brightness-125 contrast-115 opacity-85"
           />
           {/* Subtle top/bottom edge gradients to blend seamlessly with surrounding sections */}
@@ -580,6 +614,8 @@ export default function WorksWheel() {
                       <img
                         src={client.image}
                         alt={client.title}
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className="relative z-10 max-h-[64%] max-w-[64%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
                       />
@@ -608,6 +644,8 @@ export default function WorksWheel() {
                       <img
                         src={client.image}
                         alt={client.title}
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className="relative z-10 max-h-[64%] max-w-[64%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
                       />
@@ -694,6 +732,8 @@ export default function WorksWheel() {
                 <img
                   src={modalClient.image}
                   alt={modalClient.title}
+                  loading="lazy"
+                  decoding="async"
                   className="max-h-full max-w-[75%] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] filter brightness-105"
                 />
               </div>

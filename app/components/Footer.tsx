@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { Home, Compass, FolderGit2, Users } from "lucide-react";
 import MagnificationDock, { DockItemData } from "./MagnificationDock";
 
@@ -32,15 +32,14 @@ function InstagramIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const glowRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!footerRef.current) return;
+    if (!glowRef.current || !footerRef.current) return;
     const rect = footerRef.current.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    const x = e.clientX - rect.left - 300;
+    const y = e.clientY - rect.top - 170;
+    glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
 
   const scrollToSection = (target: string | number) => {
@@ -138,11 +137,8 @@ export default function Footer() {
 
       {/* ── ATMOSPHERIC AMBIENT GLOW ── */}
       <div
-        className="pointer-events-none absolute w-[600px] h-[340px] bg-cyan-950/20 blur-[140px] rounded-full transition-opacity duration-700 opacity-60"
-        style={{
-          left: mousePos.x - 300,
-          top: mousePos.y - 170,
-        }}
+        ref={glowRef}
+        className="pointer-events-none absolute top-0 left-0 w-[600px] h-[340px] bg-cyan-950/20 blur-[140px] rounded-full transition-opacity duration-700 opacity-60 will-change-transform"
       />
       <div className="pointer-events-none absolute top-1/4 right-1/4 w-[450px] h-[250px] bg-zinc-800/10 blur-[130px] rounded-full" />
 

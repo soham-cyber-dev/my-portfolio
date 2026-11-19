@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Terminal, ArrowUpRight } from "lucide-react";
 import CharacterModel from "./components/CharacterModel";
@@ -18,7 +19,19 @@ export default function Home() {
   const animFrameId = useRef<number | null>(null);
 
   useEffect(() => {
+    let isVisible = true;
+    let isRunning = true;
+    let lastMask = "";
+    let lastOpacity = "";
+
     const updateSpotlight = () => {
+      if (!isRunning) return;
+
+      if (!isVisible) {
+        animFrameId.current = null;
+        return;
+      }
+
       // Easing / lerp interpolation for silky smooth movement
       const lerp = 0.14;
       currentPos.current.x += (targetPos.current.x - currentPos.current.x) * lerp;
@@ -26,26 +39,55 @@ export default function Home() {
 
       if (revealRef.current) {
         if (isInside.current) {
-          const x = currentPos.current.x;
-          const y = currentPos.current.y;
-          // Soft feathered circular spotlight mask with exact 260px radius
+          const x = Math.round(currentPos.current.x * 10) / 10;
+          const y = Math.round(currentPos.current.y * 10) / 10;
           const mask = `radial-gradient(circle 260px at ${x}px ${y}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.95) 140px, rgba(0,0,0,0.65) 195px, rgba(0,0,0,0.2) 235px, transparent 260px)`;
-          revealRef.current.style.webkitMaskImage = mask;
-          revealRef.current.style.maskImage = mask;
-          revealRef.current.style.opacity = "1";
-        } else {
+          if (mask !== lastMask) {
+            revealRef.current.style.webkitMaskImage = mask;
+            revealRef.current.style.maskImage = mask;
+            lastMask = mask;
+          }
+          if (lastOpacity !== "1") {
+            revealRef.current.style.opacity = "1";
+            lastOpacity = "1";
+          }
+        } else if (lastOpacity !== "0") {
           revealRef.current.style.opacity = "0";
+          lastOpacity = "0";
         }
       }
 
       animFrameId.current = requestAnimationFrame(updateSpotlight);
     };
 
-    animFrameId.current = requestAnimationFrame(updateSpotlight);
+    const startLoop = () => {
+      if (!animFrameId.current && isRunning && isVisible) {
+        animFrameId.current = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && heroRef.current) {
+      observer = new IntersectionObserver(([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          startLoop();
+        } else if (animFrameId.current) {
+          cancelAnimationFrame(animFrameId.current);
+          animFrameId.current = null;
+        }
+      }, { threshold: 0.05 });
+      observer.observe(heroRef.current);
+    }
+
+    startLoop();
 
     return () => {
+      isRunning = false;
+      if (observer) observer.disconnect();
       if (animFrameId.current) {
         cancelAnimationFrame(animFrameId.current);
+        animFrameId.current = null;
       }
     };
   }, []);
@@ -87,13 +129,7 @@ export default function Home() {
         className="relative min-h-screen w-full bg-black text-white flex flex-col justify-between overflow-hidden selection:bg-white selection:text-black cursor-default"
       >
         {/* TOP BAR / MODE SWITCH NAVIGATION */}
-        <div className="fixed top-6 inset-x-6 md:inset-x-12 lg:inset-x-16 z-[1002] flex items-center justify-between pointer-events-none select-none">
-          {/* Creative Mode Whisper */}
-          <div className="pointer-events-auto hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-950/80 backdrop-blur-md border border-zinc-800 text-[10px] font-mono tracking-[0.2em] text-zinc-400 uppercase">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span>CREATIVE MODE</span>
-          </div>
-
+        <div className="fixed top-6 inset-x-6 md:inset-x-12 lg:inset-x-16 z-[1002] flex items-center justify-end pointer-events-none select-none">
           {/* Clean Minimal Developer Mode Button */}
           <Link
             href="/developer"
@@ -105,11 +141,15 @@ export default function Home() {
             <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>
+
         {/* LAYER 0: BASE HERO BACKGROUND */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <img
+          <Image
             src={baseImageSrc}
             alt="Base Scene"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-center select-none"
           />
           {/* Subtle dark vignette to keep typography razor-sharp and editorial */}
@@ -126,9 +166,12 @@ export default function Home() {
             maskRepeat: "no-repeat",
           }}
         >
-          <img
+          <Image
             src={revealImageSrc}
             alt="Reveal Scene"
+            fill
+            priority
+            sizes="100vw"
             className="w-full h-full object-cover object-center select-none"
           />
           {/* Matching subtle tone blend */}
@@ -154,16 +197,6 @@ export default function Home() {
         >
           <div className="w-[436px] h-[629px] sm:w-[557px] sm:h-[774px] md:w-[678px] md:h-[895px] lg:w-[823px] lg:h-[1016px] max-w-full flex items-center justify-center">
             <CharacterModel />
-          </div>
-        </div>
-
-        {/* LAYER 4: MAIN INTERACTIVE UI CONTENT */}
-        <div className="relative z-[20] flex-1 flex flex-col justify-between px-6 md:px-12 lg:px-16 pt-6 md:pt-10 pb-12 w-full max-w-[1500px] mx-auto pointer-events-none">
-          <div className="w-full invisible pointer-events-none pt-2 sm:pt-4 md:pt-6" aria-hidden="true">
-            <h1 className="flex flex-col items-center justify-center leading-[0.88] tracking-[-0.025em] uppercase font-hero text-center w-full">
-              <span className="text-[15vw] md:text-[14.5vw] lg:text-[13.5vw]">SOFTWARE</span>
-              <span className="text-[15vw] md:text-[14.5vw] lg:text-[13.5vw] -mt-[0.04em]">DEVELOPER</span>
-            </h1>
           </div>
         </div>
 

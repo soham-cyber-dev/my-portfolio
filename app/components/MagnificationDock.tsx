@@ -58,16 +58,24 @@ function DockItem({
 }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isHovered = useMotionValue(0);
+  const centerCoord = useRef<number | null>(null);
 
   const mouseDistance = useTransform(mouseCoord, (val) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return Infinity;
-
-    if (orientation === "vertical") {
-      return val - (rect.y + rect.height / 2);
-    } else {
-      return val - (rect.x + rect.width / 2);
+    if (val === Infinity) {
+      centerCoord.current = null;
+      return Infinity;
     }
+
+    if (centerCoord.current === null) {
+      const rect = ref.current?.getBoundingClientRect();
+      if (!rect) return Infinity;
+      centerCoord.current =
+        orientation === "vertical"
+          ? rect.y + rect.height / 2
+          : rect.x + rect.width / 2;
+    }
+
+    return val - centerCoord.current;
   });
 
   const targetSize = useTransform(

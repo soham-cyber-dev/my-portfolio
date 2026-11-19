@@ -233,6 +233,10 @@ export default function StorytellingSection() {
   const currentMouse = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
+    let animId: number = 0;
+    let running = true;
+    let isVisible = false;
+
     const onMouse = (e: MouseEvent) => {
       targetMouse.current = {
         x: (e.clientX / window.innerWidth) * 2 - 1,
@@ -241,16 +245,20 @@ export default function StorytellingSection() {
     };
     window.addEventListener("mousemove", onMouse, { passive: true });
 
-    let animId: number;
-    let running = true;
+    const updateProgress = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const sd = rect.height - window.innerHeight;
+      if (sd > 0) targetP.current = Math.max(0, Math.min(1, -rect.top / sd));
+    };
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
 
     const loop = () => {
-      if (!running) return;
-
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const sd = rect.height - window.innerHeight;
-        if (sd > 0) targetP.current = Math.max(0, Math.min(1, -rect.top / sd));
+      if (!running || !isVisible) {
+        animId = 0;
+        return;
       }
 
       currentP.current += (targetP.current - currentP.current) * 0.14;
@@ -400,8 +408,42 @@ export default function StorytellingSection() {
       animId = requestAnimationFrame(loop);
     };
 
-    animId = requestAnimationFrame(loop);
-    return () => { running = false; cancelAnimationFrame(animId); window.removeEventListener("mousemove", onMouse); };
+    const startLoop = () => {
+      if (!animId && running && isVisible) {
+        animId = requestAnimationFrame(loop);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && containerRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const wasVisible = isVisible;
+          isVisible = entry.isIntersecting;
+          if (!wasVisible && isVisible) {
+            updateProgress();
+            startLoop();
+          } else if (!isVisible && animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(containerRef.current);
+    }
+
+    updateProgress();
+    startLoop();
+
+    return () => {
+      running = false;
+      if (observer) observer.disconnect();
+      if (animId) cancelAnimationFrame(animId);
+      window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
   }, []);
 
   return (
@@ -464,6 +506,8 @@ export default function StorytellingSection() {
             ref={topoImgRef}
             src="/topography.jpg"
             alt="Topographic Contour Background"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
             style={{ willChange: "transform", transformOrigin: "center center" }}
           />
@@ -492,6 +536,8 @@ export default function StorytellingSection() {
               <img
                 src="/soham-portrait.jpg"
                 alt="Soham Bhuniya"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-top filter contrast-110"
               />
               {/* Subtle inner shadow/gradient */}
@@ -523,7 +569,7 @@ export default function StorytellingSection() {
               style={{ opacity: 0 }}
             >
               <div className="w-16 h-16 rounded-full overflow-hidden border border-zinc-700/60 shadow-xl shrink-0">
-                <img src="/soham-portrait.jpg" alt="Soham Bhuniya" className="w-full h-full object-cover object-top" />
+                <img src="/soham-portrait.jpg" alt="Soham Bhuniya" loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
               </div>
               <div>
                 <p className="font-hero text-xl text-white uppercase tracking-tight leading-none">Soham Bhuniya</p>

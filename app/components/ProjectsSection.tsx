@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { X, ArrowUpRight } from "lucide-react";
 
 function GithubIcon({ className }: { className?: string }) {
@@ -170,19 +171,27 @@ export default function ProjectsSection() {
 
   // Scroll kinematics & Parallax Engine
   useEffect(() => {
-    let animId: number;
+    let animId: number = 0;
     let running = true;
+    let isVisible = false;
+
+    const updateProgress = () => {
+      if (!sectionRef.current) return;
+      const rect = sectionRef.current.getBoundingClientRect();
+      const scrollDistance = rect.height - window.innerHeight;
+      if (scrollDistance > 0) {
+        const raw = -rect.top / scrollDistance;
+        targetProgress.current = Math.max(0, Math.min(1, raw));
+      }
+    };
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
 
     const loop = () => {
-      if (!running) return;
-
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect();
-        const scrollDistance = rect.height - window.innerHeight;
-        if (scrollDistance > 0) {
-          const raw = -rect.top / scrollDistance;
-          targetProgress.current = Math.max(0, Math.min(1, raw));
-        }
+      if (!running || !isVisible) {
+        animId = 0;
+        return;
       }
 
       currentProgress.current +=
@@ -318,10 +327,40 @@ export default function ProjectsSection() {
       animId = requestAnimationFrame(loop);
     };
 
-    animId = requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (!animId && running && isVisible) {
+        animId = requestAnimationFrame(loop);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && sectionRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const wasVisible = isVisible;
+          isVisible = entry.isIntersecting;
+          if (!wasVisible && isVisible) {
+            updateProgress();
+            startLoop();
+          } else if (!isVisible && animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(sectionRef.current);
+    }
+
+    updateProgress();
+    startLoop();
+
     return () => {
       running = false;
-      cancelAnimationFrame(animId);
+      if (observer) observer.disconnect();
+      if (animId) cancelAnimationFrame(animId);
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
     };
   }, [cardDims.height]);
 
@@ -346,9 +385,11 @@ export default function ProjectsSection() {
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-black flex flex-col justify-between px-6 sm:px-12 md:px-16 lg:px-20 py-10 md:py-14 select-none">
         {/* ── ATMOSPHERIC ARCHITECTURAL BACKGROUND ── */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <img
+          <Image
             src="/projects_bg.jpg"
             alt="Featured Projects Architectural Gallery Background"
+            fill
+            sizes="100vw"
             className="w-full h-full object-cover object-center select-none filter brightness-[0.70] contrast-[1.15] opacity-50"
           />
           {/* Subtle dark noir ambient wash to guarantee high contrast readability */}
@@ -469,6 +510,8 @@ export default function ProjectsSection() {
                         }}
                         src={proj.image}
                         alt={proj.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-top filter brightness-[0.94] contrast-[1.06] transition-transform duration-300 ease-out will-change-transform"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent pointer-events-none" />
@@ -530,6 +573,8 @@ export default function ProjectsSection() {
               <img
                 src={modalProject.image}
                 alt={modalProject.title}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-top"
               />
             </div>

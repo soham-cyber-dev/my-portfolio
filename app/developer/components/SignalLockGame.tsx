@@ -143,12 +143,12 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
       const h = canvas.height;
       const midY = h / 2;
 
-      ctx.fillStyle = "rgba(10, 8, 18, 0.4)";
+      ctx.fillStyle = "rgba(2, 6, 3, 0.45)";
       ctx.fillRect(0, 0, w, h);
 
       // Grid
       ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(168, 85, 247, 0.12)";
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.12)";
       for (let i = 1; i < 8; i++) {
         const x = (w / 8) * i;
         ctx.beginPath();
@@ -168,15 +168,15 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
       ctx.setLineDash([]);
 
       // Center baseline
-      ctx.strokeStyle = "rgba(192, 132, 252, 0.18)";
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.2)";
       ctx.beginPath();
       ctx.moveTo(0, midY);
       ctx.lineTo(w, midY);
       ctx.stroke();
 
-      // 1. Draw Target Wave (Soft Lilac / Lavender)
+      // 1. Draw Target Wave (Emerald Phosphor)
       ctx.lineWidth = 2;
-      ctx.strokeStyle = isLocked ? "#DDD6FE" : "#C084FC";
+      ctx.strokeStyle = isLocked ? "#DCFCE7" : "#4ADE80";
       ctx.shadowBlur = 6;
       ctx.shadowColor = ctx.strokeStyle;
       ctx.beginPath();
@@ -188,9 +188,9 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
       }
       ctx.stroke();
 
-      // 2. Draw Player Wave (Vivid Electric Violet)
+      // 2. Draw Player Wave (Vivid Electric Neon Green)
       ctx.lineWidth = 2;
-      ctx.strokeStyle = isAligned ? "#EDE9FE" : "#A855F7";
+      ctx.strokeStyle = isAligned ? "#DCFCE7" : "#00FF66";
       ctx.shadowColor = ctx.strokeStyle;
       ctx.beginPath();
       for (let x = 0; x <= w; x += 2) {
@@ -221,70 +221,70 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto rounded-2xl border border-[#2D1F47]/90 bg-[#0B0716]/95 backdrop-blur-xl text-[#EDE9FE] p-5 sm:p-7 font-mono select-none shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_50px_rgba(168,85,247,0.06)] ring-1 ring-white/5 relative overflow-hidden">
+    <div className="w-full max-w-2xl mx-auto rounded-lg border border-[#14532D] bg-[#020502]/95 backdrop-blur-xl text-[#86EFAC] p-4 sm:p-6 font-mono select-none shadow-[0_0_40px_rgba(0,255,102,0.06)] relative overflow-hidden">
       {/* Header bar */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-[#24173D] mb-4">
+      <div className="flex items-center justify-between pb-3 border-b border-[#14532D] mb-4">
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-[#A855F7]" />
-          <span className="text-xs font-bold tracking-widest text-[#EDE9FE] uppercase">
-            SIGNAL LOCK // FREQUENCY CALIBRATION
+          <Zap className="w-4 h-4 text-[#00FF66]" />
+          <span className="text-xs font-bold tracking-widest text-[#00FF66] uppercase">
+            SIGNAL LOCK // ANALOG CALIBRATION
           </span>
         </div>
 
         <button
           onClick={onExit}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#140D26] border border-[#2B1E45] hover:border-[#A855F7] text-xs font-semibold text-[#A79FB8] hover:text-[#EDE9FE] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] text-xs font-semibold text-[#86EFAC] hover:text-[#00FF66] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Exit to Terminal</span>
+          <span>Exit to CLI</span>
         </button>
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-4 gap-2.5 mb-4 text-center">
-        <div className="p-2.5 rounded-xl bg-[#120B21] border border-[#261740]">
-          <span className="text-[10px] text-[#8F85A2] uppercase block">LEVEL</span>
-          <span className="text-base font-bold text-[#A855F7]">0{level}</span>
+      <div className="grid grid-cols-4 gap-2 mb-4 text-center">
+        <div className="p-2 rounded bg-[#061208] border border-[#14532D]">
+          <span className="text-[10px] text-[#4ADE80]/70 uppercase block">LEVEL</span>
+          <span className="text-base font-bold text-[#00FF66]">0{level}</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-[#120B21] border border-[#261740]">
-          <span className="text-[10px] text-[#8F85A2] uppercase block flex items-center justify-center gap-1">
-            <Trophy className="w-3 h-3 text-[#C084FC]" /> SCORE
+        <div className="p-2 rounded bg-[#061208] border border-[#14532D]">
+          <span className="text-[10px] text-[#4ADE80]/70 uppercase block flex items-center justify-center gap-1">
+            <Trophy className="w-3 h-3 text-[#00FF66]" /> SCORE
           </span>
-          <span className="text-base font-bold text-[#C084FC]">{score}</span>
+          <span className="text-base font-bold text-[#E6F9EC]">{score}</span>
         </div>
-        <div className="p-2.5 rounded-xl bg-[#120B21] border border-[#261740]">
-          <span className="text-[10px] text-[#8F85A2] uppercase block flex items-center justify-center gap-1">
-            <Timer className="w-3 h-3 text-[#A78BFA]" /> TIME
+        <div className="p-2 rounded bg-[#061208] border border-[#14532D]">
+          <span className="text-[10px] text-[#4ADE80]/70 uppercase block flex items-center justify-center gap-1">
+            <Timer className="w-3 h-3 text-[#00FF66]" /> TIME
           </span>
-          <span className={`text-base font-bold ${timeLeft <= 10 ? "text-[#F43F5E] animate-pulse" : "text-[#A78BFA]"}`}>
+          <span className={`text-base font-bold ${timeLeft <= 10 ? "text-[#EF4444] animate-pulse" : "text-[#00FF66]"}`}>
             {timeLeft}s
           </span>
         </div>
-        <div className="p-2.5 rounded-xl bg-[#120B21] border border-[#261740]">
-          <span className="text-[10px] text-[#8F85A2] uppercase block">MATCH</span>
-          <span className={`text-base font-bold ${isAligned ? "text-[#34D399]" : "text-[#8F85A2]"}`}>
+        <div className="p-2 rounded bg-[#061208] border border-[#14532D]">
+          <span className="text-[10px] text-[#4ADE80]/70 uppercase block">MATCH</span>
+          <span className={`text-base font-bold ${isAligned ? "text-[#00FF66]" : "text-[#4ADE80]/70"}`}>
             {totalMatch}%
           </span>
         </div>
       </div>
 
       {/* Dual Waveform Canvas */}
-      <div className="relative rounded-xl border border-[#24173D] overflow-hidden mb-4 bg-[#0A0614]">
-        <div className="absolute top-2.5 left-3 z-10 text-[10px] tracking-wider text-[#C084FC] font-semibold">
+      <div className="relative rounded border border-[#14532D] overflow-hidden mb-4 bg-black">
+        <div className="absolute top-2 left-2.5 z-10 text-[10px] tracking-wider text-[#4ADE80] font-semibold">
           ■ CARRIER: {targetFreq.toFixed(2)} kHz / {targetAmp} mV
         </div>
-        <div className="absolute top-2.5 right-3 z-10 text-[10px] tracking-wider text-[#A78BFA] font-semibold">
+        <div className="absolute top-2 right-2.5 z-10 text-[10px] tracking-wider text-[#00FF66] font-semibold">
           ▲ TUNER: {userFreq.toFixed(2)} kHz / {userAmp} mV
         </div>
 
         <canvas ref={canvasRef} width={600} height={180} className="w-full h-44 block" />
 
         {/* Status banner */}
-        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px]">
-          <span className={isAligned ? "text-[#34D399] font-bold animate-pulse" : "text-[#8F85A2]"}>
+        <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[10px]">
+          <span className={isAligned ? "text-[#00FF66] font-bold animate-pulse" : "text-[#4ADE80]/70"}>
             {isAligned ? "● HARMONIC LOCK ACHIEVED — PRESS [LOCK]" : "○ TUNING SIGNAL..."}
           </span>
-          <span className="text-[#A79FB8]">STREAK: x{streak}</span>
+          <span className="text-[#86EFAC]">STREAK: x{streak}</span>
         </div>
       </div>
 
@@ -298,7 +298,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
                 setUserFreq((f) => parseFloat(Math.max(0.5, f - 0.1).toFixed(2)));
                 sound.playKeyClick();
               }}
-              className="p-2.5 rounded-lg bg-[#140D26] border border-[#2B1E45] hover:border-[#A855F7] active:scale-95 text-center text-[#A79FB8] hover:text-[#EDE9FE] transition-all cursor-pointer"
+              className="p-2 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] active:scale-95 text-center text-[#86EFAC] hover:text-[#00FF66] transition-all cursor-pointer"
             >
               FREQ − [←/A]
             </button>
@@ -308,7 +308,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
                 setUserFreq((f) => parseFloat(Math.min(5.0, f + 0.1).toFixed(2)));
                 sound.playKeyClick();
               }}
-              className="p-2.5 rounded-lg bg-[#140D26] border border-[#2B1E45] hover:border-[#A855F7] active:scale-95 text-center text-[#A79FB8] hover:text-[#EDE9FE] transition-all cursor-pointer"
+              className="p-2 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] active:scale-95 text-center text-[#86EFAC] hover:text-[#00FF66] transition-all cursor-pointer"
             >
               FREQ + [→/D]
             </button>
@@ -319,7 +319,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
                 setUserAmp((a) => Math.max(10, a - 2));
                 sound.playKeyClick();
               }}
-              className="p-2.5 rounded-lg bg-[#140D26] border border-[#2B1E45] hover:border-[#A855F7] active:scale-95 text-center text-[#A79FB8] hover:text-[#EDE9FE] transition-all cursor-pointer"
+              className="p-2 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] active:scale-95 text-center text-[#86EFAC] hover:text-[#00FF66] transition-all cursor-pointer"
             >
               AMP − [↓/S]
             </button>
@@ -329,7 +329,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
                 setUserAmp((a) => Math.min(50, a + 2));
                 sound.playKeyClick();
               }}
-              className="p-2.5 rounded-lg bg-[#140D26] border border-[#2B1E45] hover:border-[#A855F7] active:scale-95 text-center text-[#A79FB8] hover:text-[#EDE9FE] transition-all cursor-pointer"
+              className="p-2 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] active:scale-95 text-center text-[#86EFAC] hover:text-[#00FF66] transition-all cursor-pointer"
             >
               AMP + [↑/W]
             </button>
@@ -339,10 +339,10 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
           <button
             onClick={handleLockAttempt}
             disabled={!isAligned}
-            className={`w-full py-3 rounded-xl font-bold text-xs tracking-widest uppercase transition-all duration-200 cursor-pointer ${
+            className={`w-full py-2.5 rounded font-bold text-xs tracking-widest uppercase transition-all duration-200 cursor-pointer ${
               isAligned
-                ? "bg-[#A855F7] text-white shadow-[0_0_25px_rgba(168,85,247,0.6)] active:scale-98"
-                : "bg-[#140D26] text-[#6B5E82] border border-[#2B1E45] cursor-not-allowed opacity-60"
+                ? "bg-[#00FF66] text-black shadow-[0_0_20px_rgba(0,255,102,0.6)] active:scale-98"
+                : "bg-[#061208] text-[#166534] border border-[#14532D] cursor-not-allowed opacity-60"
             }`}
           >
             {isAligned ? "LOCK SIGNAL [SPACE / ENTER]" : "TUNE WAVEFORM TO MATCH (≥ 88%)"}
@@ -350,15 +350,15 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
         </div>
       ) : (
         /* Game Over Screen */
-        <div className="p-6 rounded-xl bg-[#0F081C]/95 border border-[#A855F7]/60 text-center space-y-4">
-          <p className="text-xs text-[#C084FC] tracking-widest font-bold">CARRIER SIGNAL LOST // SESSION TERMINATED</p>
-          <div className="text-2xl font-bold text-[#EDE9FE]">FINAL SCORE: {score}</div>
-          <p className="text-xs text-[#A79FB8]">MAX LEVEL REACHED: 0{level}</p>
+        <div className="p-5 rounded bg-[#061208] border border-[#00FF66]/50 text-center space-y-3">
+          <p className="text-xs text-[#00FF66] tracking-widest font-bold">CARRIER SIGNAL LOST // SESSION TERMINATED</p>
+          <div className="text-2xl font-bold text-[#E6F9EC]">FINAL SCORE: {score}</div>
+          <p className="text-xs text-[#86EFAC]">MAX LEVEL REACHED: 0{level}</p>
 
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               onClick={restartGame}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A855F7] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#C084FC] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#00FF66] text-black font-bold text-xs uppercase tracking-wider hover:bg-[#86EFAC] transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>RESTART CALIBRATION</span>
@@ -366,7 +366,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
 
             <button
               onClick={onExit}
-              className="px-5 py-2.5 rounded-xl bg-[#140D26] border border-[#2B1E45] hover:border-[#EDE9FE] text-xs text-[#EDE9FE] uppercase tracking-wider transition-colors cursor-pointer"
+              className="px-4 py-2 rounded bg-[#061208] border border-[#14532D] hover:border-[#00FF66] text-xs text-[#E6F9EC] uppercase tracking-wider transition-colors cursor-pointer"
             >
               RETURN TO TERMINAL
             </button>
@@ -376,4 +376,3 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
     </div>
   );
 }
-

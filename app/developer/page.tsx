@@ -21,7 +21,6 @@ import {
   Terminal,
   Volume2,
   VolumeX,
-  Trash2,
 } from "lucide-react";
 
 interface TerminalEntry {
@@ -52,17 +51,6 @@ const AVAILABLE_COMMANDS = [
   "whoami",
 ];
 
-const QUICK_COMMANDS = [
-  "about",
-  "projects",
-  "clients",
-  "skills",
-  "experience",
-  "contact",
-  "game",
-  "clear",
-];
-
 export default function DeveloperPage() {
   const router = useRouter();
   const [gameActive, setGameActive] = useState(false);
@@ -81,31 +69,24 @@ export default function DeveloperPage() {
       id: "sys-welcome",
       type: "system",
       content: (
-        <div className="p-4 rounded-xl border border-[#2B1E45] bg-[#140D26]/70 backdrop-blur-sm space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="p-3 rounded bg-[#040D06]/90 border border-[#14532D] space-y-1.5 text-xs font-mono text-[#86EFAC]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[#14532D]/60">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-              <span className="text-[#EDE9FE] font-bold tracking-wide text-xs">
-                SOHAM BHUNIYA // SYSTEM CONSOLE
+              <span className="w-2 h-2 rounded-full bg-[#00FF66] shadow-[0_0_8px_rgba(0,255,102,0.8)] animate-pulse" />
+              <span className="text-[#00FF66] font-bold tracking-wider text-xs">
+                SB-87 WORKSTATION // POSIX TERMINAL EMULATOR
               </span>
             </div>
-            <span className="text-[10px] text-[#A79FB8] font-mono">
-              v4.87.2 · KOLKATA, IN
+            <span className="text-[10px] text-[#4ADE80]/80">
+              BUILD 2026.04 // TTY1
             </span>
           </div>
-          <p className="text-[#8F85A2] text-xs leading-relaxed">
-            Full-Stack Software Developer &amp; CSE Student at UEM Kolkata. Google Developer Groups Tech Lead.
+          <p className="text-[#D1FAE5] text-[11px] leading-relaxed pt-0.5">
+            Operator: Soham Bhuniya [Kolkata, IN] · Full-Stack Software Engineer &amp; CSE Student.
           </p>
-          <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#C084FC]">
-            <span>Click directives above, or type</span>
-            <button
-              onClick={() => executeRef.current("help")}
-              className="px-1.5 py-0.5 rounded bg-[#20143B] border border-[#382463] text-[#EDE9FE] hover:border-[#A855F7] font-semibold transition-colors cursor-pointer"
-            >
-              help
-            </button>
-            <span>to inspect all available commands.</span>
-          </div>
+          <p className="text-[#4ADE80] text-[11px]">
+            Type <span className="text-[#00FF66] font-bold">&quot;help&quot;</span> to list all available directives, or <span className="text-[#00FF66] font-bold">&quot;projects&quot;</span> to inspect deployed architectures.
+          </p>
         </div>
       ),
     },
@@ -155,9 +136,7 @@ export default function DeveloperPage() {
 
       switch (command) {
         case "help":
-          responseContent = (
-            <HelpOutput onRunCommand={(cmd) => executeRef.current(cmd)} />
-          );
+          responseContent = <HelpOutput />;
           break;
 
         case "about":
@@ -184,15 +163,15 @@ export default function DeveloperPage() {
 
         case "education":
           responseContent = (
-            <div className="my-2.5 p-3.5 rounded-xl border border-[#2B1E45] bg-[#140D26]/60 space-y-1.5 text-xs max-w-xl">
-              <div className="flex items-center justify-between">
-                <span className="text-white font-bold">{PORTFOLIO_DATA.identity.education.degree}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[#20143B] text-[#C084FC] border border-[#382463]">
+            <div className="my-2 p-3 rounded bg-[#061208]/80 border border-[#14532D] space-y-1 text-xs font-mono text-[#86EFAC] max-w-xl">
+              <div className="flex items-center justify-between pb-1 border-b border-[#14532D]/50">
+                <span className="text-[#E6F9EC] font-bold">{PORTFOLIO_DATA.identity.education.degree}</span>
+                <span className="text-[10px] text-[#00FF66] font-bold">
                   {PORTFOLIO_DATA.identity.education.gradYear}
                 </span>
               </div>
-              <p className="text-[#C084FC]">{PORTFOLIO_DATA.identity.education.institution}</p>
-              <p className="text-[#8F85A2] text-[11px]">
+              <p className="text-[#00FF66] pt-0.5">{PORTFOLIO_DATA.identity.education.institution}</p>
+              <p className="text-[#4ADE80]/80 text-[11px]">
                 Status: {PORTFOLIO_DATA.identity.education.status}
               </p>
             </div>
@@ -206,8 +185,8 @@ export default function DeveloperPage() {
         case "github":
           window.open(PORTFOLIO_DATA.contact.github, "_blank", "noopener,noreferrer");
           responseContent = (
-            <div className="text-xs text-[#A78BFA] my-1 p-2 rounded-lg bg-[#140D26]/60 border border-[#2B1E45]">
-              Opening GitHub: {PORTFOLIO_DATA.contact.github}
+            <div className="text-xs text-[#00FF66] my-1 p-2 rounded bg-[#061208] border border-[#14532D]">
+              Opening external link: {PORTFOLIO_DATA.contact.github}
             </div>
           );
           break;
@@ -215,8 +194,8 @@ export default function DeveloperPage() {
         case "linkedin":
           window.open(PORTFOLIO_DATA.contact.linkedin, "_blank", "noopener,noreferrer");
           responseContent = (
-            <div className="text-xs text-[#A78BFA] my-1 p-2 rounded-lg bg-[#140D26]/60 border border-[#2B1E45]">
-              Opening LinkedIn: {PORTFOLIO_DATA.contact.linkedin}
+            <div className="text-xs text-[#00FF66] my-1 p-2 rounded bg-[#061208] border border-[#14532D]">
+              Opening external link: {PORTFOLIO_DATA.contact.linkedin}
             </div>
           );
           break;
@@ -224,8 +203,8 @@ export default function DeveloperPage() {
         case "email":
           window.location.href = `mailto:${PORTFOLIO_DATA.contact.email}`;
           responseContent = (
-            <div className="text-xs text-[#C084FC] my-1 p-2 rounded-lg bg-[#140D26]/60 border border-[#2B1E45]">
-              Opening email client: {PORTFOLIO_DATA.contact.email}
+            <div className="text-xs text-[#00FF66] my-1 p-2 rounded bg-[#061208] border border-[#14532D]">
+              Spawning mail client for: {PORTFOLIO_DATA.contact.email}
             </div>
           );
           break;
@@ -241,21 +220,21 @@ export default function DeveloperPage() {
 
         case "history":
           responseContent = (
-            <div className="my-2.5 p-3.5 rounded-xl border border-[#2B1E45] bg-[#140D26]/60 space-y-1.5 text-xs max-w-xl">
-              <span className="text-[10px] text-[#A79FB8] uppercase tracking-wider font-semibold block mb-2">
-                Session History ({history.length})
+            <div className="my-2 p-3 rounded bg-[#061208]/80 border border-[#14532D] space-y-1 text-xs font-mono text-[#86EFAC] max-w-xl">
+              <span className="text-[10px] text-[#00FF66] uppercase tracking-wider font-bold block mb-1">
+                SESSION COMMAND BUFFER ({history.length})
               </span>
               {history.length > 0 ? (
                 history.map((h, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs">
-                    <span className="text-[#A855F7] font-semibold text-[11px] w-6">
-                      0{i + 1}.
+                    <span className="text-[#00FF66] font-semibold text-[11px] w-7">
+                      {String(i + 1).padStart(2, "0")}.
                     </span>
-                    <span className="text-[#D6D0E4]">{h}</span>
+                    <span className="text-[#E6F9EC]">{h}</span>
                   </div>
                 ))
               ) : (
-                <p className="text-[#8F85A2]">History buffer is empty.</p>
+                <p className="text-[#4ADE80]/70">Buffer empty.</p>
               )}
             </div>
           );
@@ -263,19 +242,19 @@ export default function DeveloperPage() {
 
         case "exit":
           responseContent = (
-            <div className="text-xs text-[#C084FC] my-1">
-              Switching to Creative Mode...
+            <div className="text-xs text-[#00FF66] my-1">
+              Terminating developer session... returning to Creative Mode.
             </div>
           );
           setTimeout(() => {
             router.push("/");
-          }, 400);
+          }, 350);
           break;
 
         case "whoami":
           responseContent = (
-            <div className="text-xs text-[#C084FC] my-1 p-2 rounded-lg bg-[#140D26]/60 border border-[#2B1E45]">
-              guest@soham-portfolio-workstation // operator: {PORTFOLIO_DATA.identity.operator}
+            <div className="text-xs text-[#00FF66] my-1 p-2 rounded bg-[#061208] border border-[#14532D]">
+              guest@soham-workstation // auth: PUBLIC // operator: {PORTFOLIO_DATA.identity.operator}
             </div>
           );
           break;
@@ -284,17 +263,10 @@ export default function DeveloperPage() {
           responseType = "error";
           sound.playError();
           responseContent = (
-            <div className="text-xs text-[#F43F5E] p-2.5 rounded-lg bg-[#26101D] border border-[#4C1D2A] space-y-1">
-              <p className="font-semibold">Command not found: &ldquo;{command}&rdquo;</p>
-              <p className="text-[#A79FB8] text-[11px]">
-                Type{" "}
-                <button
-                  onClick={() => executeRef.current("help")}
-                  className="underline text-[#EDE9FE] hover:text-[#C084FC] cursor-pointer"
-                >
-                  help
-                </button>{" "}
-                to view valid directives.
+            <div className="text-xs text-[#EF4444] p-2 rounded bg-[#180808] border border-[#501A1A] space-y-0.5">
+              <p className="font-semibold">command not found: {command}</p>
+              <p className="text-[#FCA5A5] text-[11px]">
+                Type &quot;help&quot; for a list of available directives.
               </p>
             </div>
           );
@@ -365,24 +337,24 @@ export default function DeveloperPage() {
   return (
     <main
       onClick={focusInput}
-      className="relative min-h-screen w-full bg-[#07050B] text-[#EDE9FE] font-mono selection:bg-[#A855F7] selection:text-white flex flex-col justify-between p-3 sm:p-6 md:p-8 select-text overflow-hidden"
+      className="relative min-h-screen w-full bg-black text-[#86EFAC] font-mono selection:bg-[#00FF66] selection:text-black flex flex-col justify-between p-3 sm:p-6 md:p-8 select-text overflow-hidden"
     >
-      {/* ── AMBIENT BACKGROUND GLOW & PATTERN ── */}
+      {/* ── CRT SCANLINE & NEON GLOW OVERLAY ── */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(168,85,247,0.07)_1px,transparent_1px)] [background-size:24px_24px] opacity-70"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(0,255,102,0.05)_1px,transparent_1px)] [background-size:20px_20px] opacity-70"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(168,85,247,0.12),transparent_70%)] blur-3xl"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-[radial-gradient(ellipse_at_center,rgba(0,255,102,0.08),transparent_70%)] blur-3xl"
         aria-hidden="true"
       />
 
-      {/* ── TOP NAVIGATION BAR ── */}
+      {/* ── TOP SYSTEM BAR ── */}
       <header className="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between pb-3 select-none">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#A855F7] shadow-[0_0_10px_rgba(168,85,247,0.9)] animate-pulse" />
-          <span className="text-[#A79FB8] font-bold tracking-widest text-[11px] uppercase">
-            SOHAM BHUNIYA // DEV CONSOLE
+          <span className="w-2 h-2 rounded-full bg-[#00FF66] shadow-[0_0_8px_rgba(0,255,102,0.9)] animate-pulse" />
+          <span className="text-[#00FF66] font-bold tracking-widest text-[11px] uppercase">
+            SOHAM BHUNIYA // SYSTEM TERMINAL
           </span>
         </div>
 
@@ -394,109 +366,66 @@ export default function DeveloperPage() {
               e.stopPropagation();
               toggleSound();
             }}
-            title={soundEnabled ? "Mute audio" : "Enable audio"}
-            className="p-1.5 rounded-lg bg-[#140D26] border border-[#2B1E45] text-[#A79FB8] hover:text-[#EDE9FE] hover:border-[#A855F7] transition-colors cursor-pointer"
+            title={soundEnabled ? "Mute terminal audio" : "Enable terminal audio"}
+            className="p-1.5 rounded bg-[#061208] border border-[#14532D] text-[#4ADE80] hover:text-[#00FF66] hover:border-[#00FF66] transition-colors cursor-pointer"
           >
             {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 text-[#C084FC]" />
+              <Volume2 className="w-3.5 h-3.5 text-[#00FF66]" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5 text-[#736885]" />
+              <VolumeX className="w-3.5 h-3.5 text-[#14532D]" />
             )}
           </button>
 
-          {/* Link to Creative Mode */}
+          {/* Return to Creative Mode */}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#140D26] border border-[#2B1E45] text-[#A79FB8] hover:text-[#EDE9FE] hover:border-[#A855F7] text-xs font-semibold tracking-wider transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#061208] border border-[#14532D] text-[#86EFAC] hover:text-[#00FF66] hover:border-[#00FF66] text-xs font-semibold tracking-wider transition-all cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#A855F7]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#00FF66]" />
             <span>Creative Mode</span>
           </Link>
         </div>
       </header>
 
-      {/* ── TERMINAL WINDOW FRAME ── */}
+      {/* ── TERMINAL EMULATOR WINDOW ── */}
       <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 my-2 sm:my-3 flex flex-col justify-between">
         {gameActive ? (
           <SignalLockGame onExit={() => setGameActive(false)} />
         ) : (
-          <div className="flex-1 flex flex-col rounded-2xl border border-[#2D1F47]/90 bg-[#0B0716]/95 backdrop-blur-xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_50px_rgba(168,85,247,0.06)] ring-1 ring-white/5 overflow-hidden">
+          <div className="flex-1 flex flex-col rounded-lg border border-[#14532D] bg-[#020502]/95 backdrop-blur-xl shadow-[0_0_40px_rgba(0,255,102,0.06)] overflow-hidden">
             {/* Terminal Window Header Bar */}
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#120B21] border-b border-[#24173D] select-none">
-              {/* Traffic light control dots */}
+            <div className="flex items-center justify-between px-3.5 py-2 bg-[#050E07] border-b border-[#14532D] select-none text-xs">
+              {/* Terminal window buttons */}
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => router.push("/")}
-                  title="Close to Creative Mode"
-                  className="w-3 h-3 rounded-full bg-[#EF4444] opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
-                />
-                <button
-                  type="button"
-                  onClick={() => executeRef.current("clear")}
-                  title="Clear buffer"
-                  className="w-3 h-3 rounded-full bg-[#F59E0B] opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
-                />
-                <button
-                  type="button"
-                  onClick={() => executeRef.current("help")}
-                  title="Show help"
-                  className="w-3 h-3 rounded-full bg-[#10B981] opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
-                />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#14532D] border border-[#166534]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#14532D] border border-[#166534]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#166534] border border-[#22C55E]" />
               </div>
 
               {/* Title Badge */}
-              <div className="flex items-center gap-2 text-[11px] text-[#A79FB8] font-mono">
-                <Terminal className="w-3.5 h-3.5 text-[#A855F7]" />
-                <span>soham@workstation: ~ (zsh)</span>
+              <div className="flex items-center gap-2 text-[11px] text-[#4ADE80] font-mono">
+                <Terminal className="w-3.5 h-3.5 text-[#00FF66]" />
+                <span>guest@soham-workstation: ~ (zsh)</span>
               </div>
 
-              {/* Actions: Clear */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  executeRef.current("clear");
-                }}
-                title="Clear screen"
-                className="flex items-center gap-1 text-[11px] text-[#8F85A2] hover:text-[#EDE9FE] transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3 h-3" />
-                <span className="hidden sm:inline">Clear</span>
-              </button>
-            </div>
-
-            {/* Quick Directive Chips Bar */}
-            <div className="flex items-center gap-1.5 px-4 py-2 bg-[#0E081A] border-b border-[#201438] overflow-x-auto no-scrollbar select-none text-[11px]">
-              <span className="text-[#736885] text-[10px] shrink-0 uppercase tracking-wider mr-1">
-                Quick:
-              </span>
-              {QUICK_COMMANDS.map((cmd) => (
-                <button
-                  key={cmd}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    executeRef.current(cmd);
-                  }}
-                  className="px-2.5 py-1 rounded-md bg-[#160E28] hover:bg-[#23153F] text-[#C084FC] hover:text-[#EDE9FE] border border-[#2D1E47] hover:border-[#A855F7] transition-all shrink-0 cursor-pointer"
-                >
-                  {cmd}
-                </button>
-              ))}
+              <div className="text-[10px] text-[#4ADE80]/70 font-mono">
+                TTY1 · ONLINE
+              </div>
             </div>
 
             {/* Terminal Output Area */}
             <div
               data-lenis-prevent
-              className="flex-1 p-4 sm:p-5 overflow-y-auto max-h-[58vh] sm:max-h-[62vh] space-y-4 terminal-scroll overscroll-contain"
+              className="flex-1 p-3.5 sm:p-5 overflow-y-auto max-h-[62vh] sm:max-h-[66vh] space-y-3 terminal-scroll overscroll-contain"
             >
               {entries.map((entry) => (
-                <div key={entry.id} className="space-y-1.5">
+                <div key={entry.id} className="space-y-1">
                   {entry.type === "command" && (
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-[#A855F7] font-bold select-none">❯</span>
-                      <span className="text-white font-semibold">{entry.command}</span>
+                    <div className="flex items-baseline gap-2 text-xs">
+                      <span className="text-[#00FF66] font-bold select-none">
+                        soham@terminal:~$
+                      </span>
+                      <span className="text-[#E6F9EC] font-semibold">{entry.command}</span>
                     </div>
                   )}
                   {entry.content}
@@ -508,9 +437,15 @@ export default function DeveloperPage() {
             {/* Terminal Input Line */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2.5 px-4 py-3 bg-[#0E081A] border-t border-[#23173D]"
+              className="flex items-center gap-2 px-3.5 py-2.5 bg-[#030804] border-t border-[#14532D]"
             >
-              <span className="text-[#C084FC] font-bold text-sm shrink-0 select-none">❯</span>
+              <div className="flex items-baseline gap-1 select-none text-xs">
+                <span className="text-[#00FF66] font-bold">soham@terminal</span>
+                <span className="text-[#22C55E]">:</span>
+                <span className="text-[#86EFAC]">~</span>
+                <span className="text-[#00FF66] font-bold">$</span>
+              </div>
+
               <div className="relative flex-1 flex items-center">
                 <input
                   ref={inputRef}
@@ -522,24 +457,17 @@ export default function DeveloperPage() {
                   autoCorrect="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  placeholder="Type a command or click a chip above..."
-                  className="w-full bg-transparent text-[#EDE9FE] font-mono text-xs focus:outline-none placeholder:text-[#5E5175]"
+                  placeholder="type directive (e.g. help, projects, about)..."
+                  className="w-full bg-transparent text-[#E6F9EC] font-mono text-xs focus:outline-none placeholder:text-[#2E683C]"
                   autoFocus
                 />
-                <span className="w-1.5 h-3.5 bg-[#A855F7] animate-pulse inline-block ml-1 pointer-events-none" />
-              </div>
-
-              <div className="hidden sm:flex items-center gap-2 text-[10px] text-[#736885] select-none mr-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-[#1A102E] border border-[#302050] text-[#988EA8]">
-                  Tab
-                </kbd>
-                <span>autocomplete</span>
+                <span className="w-2 h-3.5 bg-[#00FF66] animate-pulse inline-block ml-0.5 pointer-events-none" />
               </div>
 
               <button
                 type="submit"
-                aria-label="Submit Directive"
-                className="p-1.5 rounded-md bg-[#1C1233] border border-[#312052] text-[#A79FB8] hover:text-[#EDE9FE] hover:border-[#A855F7] transition-colors cursor-pointer shrink-0"
+                aria-label="Execute Directive"
+                className="text-[#4ADE80] hover:text-[#00FF66] transition-colors cursor-pointer shrink-0 p-1"
               >
                 <CornerDownLeft className="w-3.5 h-3.5" />
               </button>
@@ -548,12 +476,10 @@ export default function DeveloperPage() {
         )}
       </div>
 
-      {/* ── BOTTOM STATUS BAR ── */}
-      <footer className="relative z-10 w-full max-w-4xl mx-auto pt-2 flex items-center justify-between text-[11px] text-[#736885] select-none">
-        <div className="flex items-center gap-2">
-          <span>KOLKATA, IN [22.57° N, 88.36° E]</span>
-        </div>
-        <span>SB-87 · DEVELOPER ENVIRONMENT</span>
+      {/* ── TERMINAL FOOTER STATUS ── */}
+      <footer className="relative z-10 w-full max-w-4xl mx-auto pt-2 flex items-center justify-between text-[11px] text-[#4ADE80]/70 select-none">
+        <span>KOLKATA, IN [22.5726° N, 88.3639° E]</span>
+        <span>SB-87 · TERMINAL SUBSYSTEM</span>
       </footer>
     </main>
   );

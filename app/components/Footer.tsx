@@ -37,8 +37,8 @@ export default function Footer() {
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!glowRef.current || !footerRef.current) return;
     const rect = footerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left - 300;
-    const y = e.clientY - rect.top - 170;
+    const x = e.clientX - rect.left - 340;
+    const y = e.clientY - rect.top - 220;
     glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
 
@@ -135,12 +135,22 @@ export default function Footer() {
       {/* ── SEAMLESS TOP BLEND FROM SECTION 04 ── */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black via-black/80 to-transparent z-10" />
 
-      {/* ── ATMOSPHERIC AMBIENT GLOW ── */}
+      {/* ── ATMOSPHERIC AMBIENT GLOW (zero-blur CSS radial gradient) ── */}
       <div
         ref={glowRef}
-        className="pointer-events-none absolute top-0 left-0 w-[600px] h-[340px] bg-cyan-950/20 blur-[140px] rounded-full transition-opacity duration-700 opacity-60 will-change-transform"
+        className="pointer-events-none absolute top-0 left-0 w-[680px] h-[440px] rounded-full opacity-75"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(8, 51, 68, 0.28) 0%, rgba(8, 51, 68, 0.08) 45%, transparent 72%)",
+        }}
       />
-      <div className="pointer-events-none absolute top-1/4 right-1/4 w-[450px] h-[250px] bg-zinc-800/10 blur-[130px] rounded-full" />
+      <div
+        className="pointer-events-none absolute top-1/4 right-1/4 w-[520px] h-[340px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(39, 39, 42, 0.2) 0%, transparent 70%)",
+        }}
+      />
 
       {/* ── DESKTOP LEFT VERTICAL DOCK: NAVIGATION ── */}
       <div className="hidden md:flex absolute left-6 lg:left-12 top-1/2 -translate-y-1/2 z-30 flex-col items-center">
@@ -194,10 +204,10 @@ export default function Footer() {
 
         {/* Monumental Typographic Art-Book Title */}
         <h2 className="font-hero text-[15.5vw] md:text-[14vw] lg:text-[13vw] uppercase tracking-[-0.03em] leading-[0.80] select-none text-center flex flex-col items-center w-full my-auto">
-          <span className="text-white drop-shadow-[0_4px_35px_rgba(0,0,0,0.9)] transition-transform duration-700 hover:scale-[1.01] will-change-transform">
+          <span className="text-white transition-transform duration-700 hover:scale-[1.01]">
             SOHAM
           </span>
-          <span className="text-stroke-editorial tracking-[-0.03em] -mt-[0.05em] drop-shadow-[0_4px_35px_rgba(0,0,0,0.9)] transition-transform duration-700 hover:scale-[1.01] will-change-transform">
+          <span className="text-stroke-editorial tracking-[-0.03em] -mt-[0.05em] transition-transform duration-700 hover:scale-[1.01]">
             BHUNIYA
           </span>
         </h2>

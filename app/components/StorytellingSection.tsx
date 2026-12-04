@@ -30,7 +30,7 @@ const CHAOS_ITEMS: ChaosItem[] = [
     positionClass: "top-[10%] left-[4%] sm:left-[6%] md:top-[9%] md:left-[8%] lg:left-[10%]",
     content: (
       <div className="flex flex-col gap-2 max-w-[240px] sm:max-w-[280px] md:max-w-[310px]">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700/60 text-[10px] md:text-[11px] font-mono tracking-wider text-zinc-300 backdrop-blur-md shadow-lg w-fit">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/95 border border-zinc-700/60 text-[10px] md:text-[11px] font-mono tracking-wider text-zinc-300 shadow-lg w-fit">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>ABOUT // SOHAM BHUNIYA</span>
         </div>
@@ -58,7 +58,7 @@ const CHAOS_ITEMS: ChaosItem[] = [
     baseRot: 1.8,
     positionClass: "hidden sm:block top-[7%] right-[4%] sm:right-[6%] md:top-[10%] md:right-[8%] lg:right-[10%]",
     content: (
-      <div className="p-3.5 rounded-xl bg-zinc-950/85 border border-zinc-800/90 backdrop-blur-md shadow-2xl max-w-[220px] sm:max-w-[260px]">
+      <div className="p-3.5 rounded-xl bg-zinc-950/95 border border-zinc-800/90 shadow-2xl max-w-[220px] sm:max-w-[260px]">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-2">
           <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase">TECH STACK</span>
           <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-800/60 text-cyan-400">2026</span>
@@ -108,7 +108,7 @@ const CHAOS_ITEMS: ChaosItem[] = [
     baseRot: 2.8,
     positionClass: "hidden sm:block top-[36%] sm:top-[34%] right-[3%] sm:right-[5%] md:right-[7%] lg:right-[9%]",
     content: (
-      <div className="p-3.5 rounded-xl bg-zinc-950/85 border border-zinc-800/80 backdrop-blur-md shadow-2xl max-w-[190px] sm:max-w-[230px]">
+      <div className="p-3.5 rounded-xl bg-zinc-950/95 border border-zinc-800/80 shadow-2xl max-w-[190px] sm:max-w-[230px]">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[10px] font-mono tracking-wider text-zinc-400">STACK DEPTH</span>
           <span className="w-2 h-2 rounded-full bg-cyan-400/90 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
@@ -140,7 +140,7 @@ const CHAOS_ITEMS: ChaosItem[] = [
     baseRot: 1.5,
     positionClass: "hidden sm:block bottom-[8%] left-[4%] sm:left-[6%] md:bottom-[10%] md:left-[8%] lg:left-[10%]",
     content: (
-      <div className="p-3 rounded-xl bg-zinc-950/80 border border-zinc-800/80 backdrop-blur-md shadow-xl max-w-[220px] sm:max-w-[260px] md:max-w-[290px]">
+      <div className="p-3 rounded-xl bg-zinc-950/95 border border-zinc-800/80 shadow-xl max-w-[220px] sm:max-w-[260px] md:max-w-[290px]">
         <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 uppercase tracking-widest mb-1.5">
           <span className="text-amber-400 font-bold">◆</span><span>COMMUNITY LEADERSHIP</span>
         </div>
@@ -245,17 +245,13 @@ export default function StorytellingSection() {
     };
     window.addEventListener("mousemove", onMouse, { passive: true });
 
-    const updateProgress = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const sd = rect.height - window.innerHeight;
-      if (sd > 0) targetP.current = Math.max(0, Math.min(1, -rect.top / sd));
-    };
-
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
-
     const renderFrame = () => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        const sd = rect.height - window.innerHeight;
+        if (sd > 0) targetP.current = Math.max(0, Math.min(1, -rect.top / sd));
+      }
+
       currentP.current += (targetP.current - currentP.current) * 0.14;
       currentMouse.current.x += (targetMouse.current.x - currentMouse.current.x) * 0.08;
       currentMouse.current.y += (targetMouse.current.y - currentMouse.current.y) * 0.08;
@@ -359,7 +355,6 @@ export default function StorytellingSection() {
         const eased = 1 - Math.pow(1 - iT, 3);
         el.style.opacity = `${eased}`;
         el.style.transform = `translate3d(${20 * (1 - eased)}px, ${10 * (1 - eased)}px, 0)`;
-        el.style.filter = eased < 0.95 ? `blur(${(1 - eased) * 2}px)` : "none";
       });
 
       // === CHAOS ITEMS ===
@@ -379,7 +374,6 @@ export default function StorytellingSection() {
         el.style.opacity = `${opacity}`;
         el.style.pointerEvents = opacity > 0.4 ? "auto" : "none";
         el.style.transform = `translate3d(${item.dx * exitEase + mx * item.depth * 20 * (1 - exitEase)}px, ${item.dy * exitEase + my * item.depth * 20 * (1 - exitEase)}px, 0) rotate(${item.baseRot + item.dRot * exitEase}deg) scale(${1 + (item.dScale - 1) * exitEase})`;
-        el.style.filter = ip > 0.05 ? `blur(${ip * 7}px)` : "none";
       });
     };
 
@@ -406,7 +400,6 @@ export default function StorytellingSection() {
           const wasVisible = isVisible;
           isVisible = entry.isIntersecting;
           if (!wasVisible && isVisible) {
-            updateProgress();
             renderFrame();
             startLoop();
           } else if (!isVisible && animId) {
@@ -419,7 +412,6 @@ export default function StorytellingSection() {
       observer.observe(containerRef.current);
     }
 
-    updateProgress();
     renderFrame();
     startLoop();
 
@@ -428,8 +420,6 @@ export default function StorytellingSection() {
       if (observer) observer.disconnect();
       if (animId) cancelAnimationFrame(animId);
       window.removeEventListener("mousemove", onMouse);
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
     };
   }, []);
 
@@ -463,7 +453,7 @@ export default function StorytellingSection() {
           >
             <div
               ref={(el) => { chaosRefs.current[index] = el; }}
-              style={{ willChange: "transform, opacity, filter" }}
+              style={{ willChange: "transform, opacity" }}
             >
               {item.content}
             </div>
@@ -540,7 +530,7 @@ export default function StorytellingSection() {
           style={{ visibility: "hidden", opacity: 0, willChange: "transform, opacity" }}
         >
           {/* Dark scrim for readability */}
-          <div className="absolute inset-0 bg-gradient-to-l from-black/95 via-black/85 to-black/30 md:from-black/95 md:via-black/90 md:to-black/40 backdrop-blur-[3px]" />
+          <div className="absolute inset-0 bg-gradient-to-l from-black/95 via-black/90 to-black/50 md:from-black/95 md:via-black/90 md:to-black/45" />
 
           {/* Left-edge accent line (desktop) */}
           <div className="hidden md:block absolute top-[8%] bottom-[8%] left-0 w-[1px] bg-gradient-to-b from-transparent via-zinc-600/50 to-transparent" />

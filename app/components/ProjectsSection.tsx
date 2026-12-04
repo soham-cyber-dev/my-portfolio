@@ -175,20 +175,16 @@ export default function ProjectsSection() {
     let running = true;
     let isVisible = false;
 
-    const updateProgress = () => {
-      if (!sectionRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      const scrollDistance = rect.height - window.innerHeight;
-      if (scrollDistance > 0) {
-        const raw = -rect.top / scrollDistance;
-        targetProgress.current = Math.max(0, Math.min(1, raw));
-      }
-    };
-
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
-
     const renderFrame = () => {
+      if (sectionRef.current) {
+        const rect = sectionRef.current.getBoundingClientRect();
+        const scrollDistance = rect.height - window.innerHeight;
+        if (scrollDistance > 0) {
+          const raw = -rect.top / scrollDistance;
+          targetProgress.current = Math.max(0, Math.min(1, raw));
+        }
+      }
+
       currentProgress.current +=
         (targetProgress.current - currentProgress.current) * 0.14;
       currentMouse.current.x +=
@@ -224,11 +220,9 @@ export default function ProjectsSection() {
 
         const opacity = Math.max(0, 1 - Math.pow(absDiff, 1.4));
         const translateY = -diff * (isMobile ? 20 : 32);
-        const blur = Math.max(0, absDiff * 6 - 0.5);
 
         el.style.opacity = `${opacity.toFixed(3)}`;
         el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
-        el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : "none";
         el.style.pointerEvents = opacity > 0.7 ? "auto" : "none";
         el.style.visibility = opacity > 0.01 ? "visible" : "hidden";
       });
@@ -348,7 +342,6 @@ export default function ProjectsSection() {
           const wasVisible = isVisible;
           isVisible = entry.isIntersecting;
           if (!wasVisible && isVisible) {
-            updateProgress();
             renderFrame();
             startLoop();
           } else if (!isVisible && animId) {
@@ -361,7 +354,6 @@ export default function ProjectsSection() {
       observer.observe(sectionRef.current);
     }
 
-    updateProgress();
     renderFrame();
     startLoop();
 
@@ -369,8 +361,6 @@ export default function ProjectsSection() {
       running = false;
       if (observer) observer.disconnect();
       if (animId) cancelAnimationFrame(animId);
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
     };
   }, [cardDims.height]);
 
@@ -384,12 +374,22 @@ export default function ProjectsSection() {
       {/* Seamless top cinematic blend */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black via-black/80 to-transparent z-30" />
 
-      {/* Subtle Ambient Radial Light Bloom */}
+      {/* Subtle Ambient Radial Light Bloom (zero-blur CSS radial gradient) */}
       <div
         ref={glowRef}
-        className="pointer-events-none absolute top-1/3 right-1/4 w-[540px] h-[360px] bg-cyan-950/20 blur-[130px] rounded-full will-change-transform"
+        className="pointer-events-none absolute top-1/4 right-[15%] w-[680px] h-[500px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(8, 51, 68, 0.35) 0%, rgba(8, 51, 68, 0.1) 45%, transparent 72%)",
+        }}
       />
-      <div className="pointer-events-none absolute bottom-1/4 left-1/4 w-[420px] h-[280px] bg-zinc-800/15 blur-[120px] rounded-full" />
+      <div
+        className="pointer-events-none absolute bottom-[15%] left-[15%] w-[560px] h-[420px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(39, 39, 42, 0.28) 0%, transparent 70%)",
+        }}
+      />
 
       {/* Pinned Sticky Viewport */}
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-black flex flex-col justify-between px-5 sm:px-12 md:px-16 lg:px-20 py-6 sm:py-10 md:py-14 select-none">
@@ -403,7 +403,7 @@ export default function ProjectsSection() {
             className="w-full h-full object-cover object-center select-none filter brightness-[0.70] contrast-[1.15] opacity-50"
           />
           {/* Subtle dark noir ambient wash to guarantee high contrast readability */}
-          <div className="absolute inset-0 bg-black/60 backdrop-brightness-[0.9]" />
+          <div className="absolute inset-0 bg-black/65" />
           {/* Top and bottom cinematic edge vignettes for smooth transitions */}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black via-black/70 to-transparent z-10" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black via-black/70 to-transparent z-10" />

@@ -169,7 +169,7 @@ export default function Home() {
             className="w-full h-full object-cover object-center select-none"
           />
           {/* Subtle dark vignette to keep typography razor-sharp and editorial */}
-          <div className="absolute inset-0 bg-black/45 backdrop-brightness-[0.9]" />
+          <div className="absolute inset-0 bg-black/50" />
         </div>
 
         {/* LAYER 1: REVEAL IMAGE LAYER WITH 260px SOFT SPOTLIGHT MASK */}
@@ -186,7 +186,6 @@ export default function Home() {
             src={revealImageSrc}
             alt="Reveal Scene"
             fill
-            priority
             sizes="100vw"
             className="w-full h-full object-cover object-center select-none"
           />

@@ -387,7 +387,7 @@ export default function DeveloperPage() {
                   autoCapitalize="off"
                   spellCheck={false}
                   placeholder="type command (e.g. projects, about, skills, game)..."
-                  className="w-full bg-transparent text-[#e2fbe8] font-mono text-xs focus:outline-none placeholder:text-[#166534]"
+                  className="w-full bg-transparent text-[#e2fbe8] font-mono text-base sm:text-xs focus:outline-none placeholder:text-[#166534]"
                   autoFocus
                 />
                 <span className="w-2 h-3.5 bg-[#00ff66] animate-pulse inline-block ml-0.5 pointer-events-none" />
@@ -398,9 +398,12 @@ export default function DeveloperPage() {
       </div>
 
       {/* ── MINIMAL FOOTER ── */}
-      <footer className="w-full max-w-4xl mx-auto pt-3 border-t border-[#14532d]/40 flex items-center justify-between text-[11px] text-[#4ade80]/60 select-none">
+      <footer className="w-full max-w-4xl mx-auto pt-3 border-t border-[#14532d]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4ade80]/60 select-none">
         <span>Kolkata, IN</span>
-        <span>Tab for autocomplete · &apos;exit&apos; for Creative Mode</span>
+        <span>
+          <span className="hidden sm:inline">Tab for autocomplete · </span>
+          &apos;exit&apos; for Creative Mode
+        </span>
       </footer>
     </main>
   );

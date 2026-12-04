@@ -30,14 +30,22 @@ export default function CharacterModel() {
     }
     camera.lookAt(0, 0, 0);
 
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    // Renderer (wrapped in try/catch for environments without WebGL)
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      queueMicrotask(() => setLoading(false));
+      return;
+    }
+
+    const isMobileViewport = window.innerWidth < 768;
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -100,8 +108,6 @@ export default function CharacterModel() {
         model.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const mesh = child as THREE.Mesh;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
             if (mesh.material) {
               const mat = mesh.material as THREE.MeshStandardMaterial;
               mat.roughness = Math.max(0.3, mat.roughness ?? 0.5);
@@ -141,13 +147,14 @@ export default function CharacterModel() {
       targetRotation.z = -mouse.x * 0.05;
     };
 
-    window.addEventListener("mousemove", handleWindowMouseMove);
+    window.addEventListener("mousemove", handleWindowMouseMove, { passive: true });
 
     // Responsive resize handler with portrait aspect preservation
     const handleResize = () => {
       if (!containerRef.current) return;
       const w = containerRef.current.clientWidth;
       const h = containerRef.current.clientHeight;
+      if (!w || !h) return;
       const aspect = w / h;
       camera.aspect = aspect;
       if (aspect < 1) {
@@ -156,6 +163,7 @@ export default function CharacterModel() {
         camera.position.z = 2.15;
       }
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2));
       renderer.setSize(w, h);
 
       if (modelMesh) {
@@ -164,7 +172,7 @@ export default function CharacterModel() {
       }
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
     // Animation Loop with Visibility Caching
     let animId: number = 0;

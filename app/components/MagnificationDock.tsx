@@ -60,6 +60,18 @@ function DockItem({
   const isHovered = useMotionValue(0);
   const centerCoord = useRef<number | null>(null);
 
+  useEffect(() => {
+    const invalidateCache = () => {
+      centerCoord.current = null;
+    };
+    window.addEventListener("scroll", invalidateCache, { passive: true });
+    window.addEventListener("resize", invalidateCache, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", invalidateCache);
+      window.removeEventListener("resize", invalidateCache);
+    };
+  }, []);
+
   const mouseDistance = useTransform(mouseCoord, (val) => {
     if (val === Infinity) {
       centerCoord.current = null;

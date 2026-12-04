@@ -27,7 +27,7 @@ const CHAOS_ITEMS: ChaosItem[] = [
     dScale: 0.7,
     depth: 1.2,
     baseRot: -2.5,
-    positionClass: "top-[6%] left-[4%] sm:left-[6%] md:top-[9%] md:left-[8%] lg:left-[10%]",
+    positionClass: "top-[10%] left-[4%] sm:left-[6%] md:top-[9%] md:left-[8%] lg:left-[10%]",
     content: (
       <div className="flex flex-col gap-2 max-w-[240px] sm:max-w-[280px] md:max-w-[310px]">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-700/60 text-[10px] md:text-[11px] font-mono tracking-wider text-zinc-300 backdrop-blur-md shadow-lg w-fit">
@@ -255,38 +255,17 @@ export default function StorytellingSection() {
     window.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
 
-    const loop = () => {
-      if (!running || !isVisible) {
-        animId = 0;
-        return;
-      }
-
+    const renderFrame = () => {
       currentP.current += (targetP.current - currentP.current) * 0.14;
       currentMouse.current.x += (targetMouse.current.x - currentMouse.current.x) * 0.08;
       currentMouse.current.y += (targetMouse.current.y - currentMouse.current.y) * 0.08;
 
       const p = currentP.current;
-      const mx = currentMouse.current.x;
-      const my = currentMouse.current.y;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-
-      // ──────────────────────────────────────────────────────
-      // TIMELINE (550vh)
-      //
-      // ACT 1 (p 0.00 → 0.45)
-      //   Topography in 9:16 → expands to full viewport
-      //   Chaos items exit
-      //
-      // ACT 2 (p 0.45 → 0.72)
-      //   Portrait slides in from the LEFT
-      //   Content panel slides in from the RIGHT
-      //   Dark scrim appears for readability
-      //   Content items stagger in
-      //
-      // ACT 3 (p 0.72 → 1.00)
-      //   Settled split: portrait left, text right, topo bg
-      // ──────────────────────────────────────────────────────
+      const isMobile = vw < 768;
+      const mx = isMobile ? 0 : currentMouse.current.x;
+      const my = isMobile ? 0 : currentMouse.current.y;
 
       // === ACT 1: FRAME EXPANSION ===
       let initialW: number;
@@ -340,8 +319,6 @@ export default function StorytellingSection() {
       const easedS = slideT < 0.5
         ? 2 * slideT * slideT
         : 1 - Math.pow(-2 * slideT + 2, 2) / 2;
-
-      const isMobile = vw < 768;
 
       // Portrait panel: slides in from the LEFT
       if (portraitPanelRef.current) {
@@ -404,7 +381,15 @@ export default function StorytellingSection() {
         el.style.transform = `translate3d(${item.dx * exitEase + mx * item.depth * 20 * (1 - exitEase)}px, ${item.dy * exitEase + my * item.depth * 20 * (1 - exitEase)}px, 0) rotate(${item.baseRot + item.dRot * exitEase}deg) scale(${1 + (item.dScale - 1) * exitEase})`;
         el.style.filter = ip > 0.05 ? `blur(${ip * 7}px)` : "none";
       });
+    };
 
+    const loop = () => {
+      if (!running || !isVisible) {
+        animId = 0;
+        return;
+      }
+
+      renderFrame();
       animId = requestAnimationFrame(loop);
     };
 
@@ -422,6 +407,7 @@ export default function StorytellingSection() {
           isVisible = entry.isIntersecting;
           if (!wasVisible && isVisible) {
             updateProgress();
+            renderFrame();
             startLoop();
           } else if (!isVisible && animId) {
             cancelAnimationFrame(animId);
@@ -434,6 +420,7 @@ export default function StorytellingSection() {
     }
 
     updateProgress();
+    renderFrame();
     startLoop();
 
     return () => {
@@ -506,7 +493,6 @@ export default function StorytellingSection() {
             ref={topoImgRef}
             src="/topography.jpg"
             alt="Topographic Contour Background"
-            loading="lazy"
             decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
             style={{ willChange: "transform", transformOrigin: "center center" }}
@@ -536,7 +522,6 @@ export default function StorytellingSection() {
               <img
                 src="/soham-portrait.jpg"
                 alt="Soham Bhuniya"
-                loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover object-top filter contrast-110"
               />
@@ -560,16 +545,19 @@ export default function StorytellingSection() {
           {/* Left-edge accent line (desktop) */}
           <div className="hidden md:block absolute top-[8%] bottom-[8%] left-0 w-[1px] bg-gradient-to-b from-transparent via-zinc-600/50 to-transparent" />
 
-          <div className="relative z-10 w-full max-w-2xl px-6 sm:px-8 md:pl-16 md:pr-12 lg:pl-20 py-16 sm:py-24 overflow-y-auto max-h-full">
+          <div
+            data-lenis-prevent
+            className="relative z-10 w-full max-w-2xl px-6 sm:px-8 md:pl-16 md:pr-12 lg:pl-20 py-12 sm:py-20 overflow-y-auto max-h-full"
+          >
 
             {/* Mobile-only portrait */}
             <div
               ref={(el) => { contentItemRefs.current[0] = el; }}
-              className="md:hidden mb-8 flex items-center gap-4"
+              className="md:hidden mb-5 flex items-center gap-4"
               style={{ opacity: 0 }}
             >
-              <div className="w-16 h-16 rounded-full overflow-hidden border border-zinc-700/60 shadow-xl shrink-0">
-                <img src="/soham-portrait.jpg" alt="Soham Bhuniya" loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-zinc-700/60 shadow-xl shrink-0">
+                <img src="/soham-portrait.jpg" alt="Soham Bhuniya" decoding="async" className="w-full h-full object-cover object-top" />
               </div>
               <div>
                 <p className="font-hero text-xl text-white uppercase tracking-tight leading-none">Soham Bhuniya</p>
@@ -578,20 +566,20 @@ export default function StorytellingSection() {
             </div>
 
             {/* 1. Header & Statement */}
-            <div ref={(el) => { contentItemRefs.current[1] = el; }} className="mb-8" style={{ opacity: 0 }}>
-              <div className="flex items-center gap-3 mb-4">
+            <div ref={(el) => { contentItemRefs.current[1] = el; }} className="mb-5 sm:mb-8" style={{ opacity: 0 }}>
+              <div className="flex items-center gap-3 mb-3 sm:mb-4">
                 <div className="w-8 h-[1px] bg-cyan-400/80" />
                 <span className="text-[10px] font-mono tracking-[0.25em] text-cyan-400 uppercase">
                   Background
                 </span>
               </div>
-              <h2 className="font-hero text-3xl sm:text-4xl md:text-5xl uppercase tracking-tight text-white leading-[1.04]">
+              <h2 className="font-hero text-2xl sm:text-4xl md:text-5xl uppercase tracking-tight text-white leading-[1.06]">
                 Engineering digital experiences where architectural precision meets creative craft.
               </h2>
             </div>
 
             {/* 2. Narrative Bio */}
-            <div ref={(el) => { contentItemRefs.current[2] = el; }} className="mb-10 space-y-4 text-sm sm:text-base text-zinc-300 font-light leading-relaxed max-w-xl" style={{ opacity: 0 }}>
+            <div ref={(el) => { contentItemRefs.current[2] = el; }} className="mb-6 sm:mb-10 space-y-3 sm:space-y-4 text-xs sm:text-base text-zinc-300 font-light leading-relaxed max-w-xl" style={{ opacity: 0 }}>
               <p>
                 Computer Science Engineering student and full-stack software developer based in Kolkata, India. Focusing on building robust web architectures, distributed APIs, and fluid, motion-rich frontend interfaces.
               </p>
@@ -601,7 +589,7 @@ export default function StorytellingSection() {
             </div>
 
             {/* 3. Clean Specs Columns */}
-            <div ref={(el) => { contentItemRefs.current[3] = el; }} className="pt-8 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-8" style={{ opacity: 0 }}>
+            <div ref={(el) => { contentItemRefs.current[3] = el; }} className="pt-5 sm:pt-8 border-t border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8" style={{ opacity: 0 }}>
               <div>
                 <span className="text-[10px] font-mono tracking-widest text-zinc-500 uppercase block mb-2">
                   Core Technologies

@@ -17,25 +17,26 @@ export default function Home() {
   const currentPos = useRef({ x: -1000, y: -1000 });
   const isInside = useRef(false);
   const animFrameId = useRef<number | null>(null);
+  const resumeLoopRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     let isVisible = true;
     let isRunning = true;
     let lastMask = "";
-    let lastOpacity = "";
+    let lastOpacity = "0";
 
     const updateSpotlight = () => {
-      if (!isRunning) return;
-
-      if (!isVisible) {
+      if (!isRunning || !isVisible) {
         animFrameId.current = null;
         return;
       }
 
       // Easing / lerp interpolation for silky smooth movement
       const lerp = 0.14;
-      currentPos.current.x += (targetPos.current.x - currentPos.current.x) * lerp;
-      currentPos.current.y += (targetPos.current.y - currentPos.current.y) * lerp;
+      const dx = targetPos.current.x - currentPos.current.x;
+      const dy = targetPos.current.y - currentPos.current.y;
+      currentPos.current.x += dx * lerp;
+      currentPos.current.y += dy * lerp;
 
       if (revealRef.current) {
         if (isInside.current) {
@@ -51,10 +52,21 @@ export default function Home() {
             revealRef.current.style.opacity = "1";
             lastOpacity = "1";
           }
-        } else if (lastOpacity !== "0") {
-          revealRef.current.style.opacity = "0";
-          lastOpacity = "0";
+        } else {
+          if (lastOpacity !== "0") {
+            revealRef.current.style.opacity = "0";
+            lastOpacity = "0";
+          }
+          // Stop RAF loop once mouse leaves so idle/mobile devices use 0% CPU
+          animFrameId.current = null;
+          return;
         }
+      }
+
+      // Stop RAF loop when pointer settles to avoid unnecessary idle frames
+      if (Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25) {
+        animFrameId.current = null;
+        return;
       }
 
       animFrameId.current = requestAnimationFrame(updateSpotlight);
@@ -66,13 +78,15 @@ export default function Home() {
       }
     };
 
+    resumeLoopRef.current = startLoop;
+
     let observer: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== "undefined" && heroRef.current) {
       observer = new IntersectionObserver(([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible) {
+        if (isVisible && isInside.current) {
           startLoop();
-        } else if (animFrameId.current) {
+        } else if (!isVisible && animFrameId.current) {
           cancelAnimationFrame(animFrameId.current);
           animFrameId.current = null;
         }
@@ -80,10 +94,9 @@ export default function Home() {
       observer.observe(heroRef.current);
     }
 
-    startLoop();
-
     return () => {
       isRunning = false;
+      resumeLoopRef.current = () => {};
       if (observer) observer.disconnect();
       if (animFrameId.current) {
         cancelAnimationFrame(animFrameId.current);
@@ -100,6 +113,7 @@ export default function Home() {
       y: e.clientY - rect.top,
     };
     isInside.current = true;
+    resumeLoopRef.current();
   };
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -110,10 +124,12 @@ export default function Home() {
     targetPos.current = { x, y };
     currentPos.current = { x, y };
     isInside.current = true;
+    resumeLoopRef.current();
   };
 
   const handleMouseLeave = () => {
     isInside.current = false;
+    resumeLoopRef.current();
   };
 
   const baseImageSrc = "/bg-image-2.png";
@@ -179,7 +195,7 @@ export default function Home() {
         </div>
 
         {/* LAYER 2: "SOFTWARE DEVELOPER" HEADLINE */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[4] px-6 md:px-12 lg:px-16 pt-6 md:pt-10 w-full max-w-[1500px] mx-auto flex flex-col items-center text-center">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[4] px-6 md:px-12 lg:px-16 pt-16 sm:pt-14 md:pt-10 w-full max-w-[1500px] mx-auto flex flex-col items-center text-center">
           <h1 className="flex flex-col items-center justify-center select-none leading-[0.88] tracking-[-0.025em] uppercase font-hero text-center w-full">
             <span className="text-[15vw] md:text-[14.5vw] lg:text-[13.5vw] text-white tracking-[-0.025em] text-center inline-block drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
               SOFTWARE
@@ -195,7 +211,7 @@ export default function Home() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[1000] flex items-end justify-center overflow-visible"
           style={{ zIndex: 1000 }}
         >
-          <div className="w-[436px] h-[629px] sm:w-[557px] sm:h-[774px] md:w-[678px] md:h-[895px] lg:w-[823px] lg:h-[1016px] max-w-full flex items-center justify-center">
+          <div className="w-[436px] h-[629px] max-h-[75svh] sm:max-h-none sm:w-[557px] sm:h-[774px] md:w-[678px] md:h-[895px] lg:w-[823px] lg:h-[1016px] max-w-full flex items-center justify-center">
             <CharacterModel />
           </div>
         </div>

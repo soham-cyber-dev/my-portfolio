@@ -44,14 +44,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* GPU acceleration helper for butter-smooth 120fps compositing */
-.gpu-accel {
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  perspective: 1000px;
-  will-change: transform, opacity;
-}
-
 .font-hero {
   font-family: var(--font-anton), "Arial Black", sans-serif;
   letter-spacing: -0.01em;
@@ -59,16 +51,6 @@ body {
 
 .font-body {
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.font-display {
-  font-family: var(--font-space), -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.font-numeral {
-  font-family: var(--font-space), "Courier New", monospace;
-  font-feature-settings: "zero" 1;
-  font-variant-numeric: slashed-zero tabular-nums;
 }
 
 /* Editorial outlined typography matching reference "& Photographer" */
@@ -94,39 +76,6 @@ body {
   .text-stroke-editorial {
     -webkit-text-stroke: 2.2px rgba(255, 255, 255, 0.8);
   }
-}
-
-/* Editorial outlined typography for light background */
-.text-stroke-editorial-dark {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.85);
-  paint-order: stroke fill;
-  transition: all 0.3s ease;
-}
-
-@media (min-width: 768px) {
-  .text-stroke-editorial-dark {
-    -webkit-text-stroke: 2px rgba(0, 0, 0, 0.9);
-  }
-}
-
-@media (min-width: 1280px) {
-  .text-stroke-editorial-dark {
-    -webkit-text-stroke: 2.4px rgba(0, 0, 0, 0.95);
-  }
-}
-
-/* Subtle editorial grain */
-.bg-pure-black {
-  background-color: #000000;
-}
-
-/* Scroll indicator pulse for projects section */
-@keyframes scrollPulse {
-  0%, 100% { transform: translateY(0); opacity: 0; }
-  20% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateY(24px); opacity: 0; }
 }
 
 /* Custom sleek scrollbar for terminal interface */

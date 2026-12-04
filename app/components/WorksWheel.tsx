@@ -263,6 +263,7 @@ export default function WorksWheel() {
   const stageRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const flipperRefs = useRef<(HTMLDivElement | null)[]>([]);
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [activeItem, setActiveItem] = useState(0);
@@ -346,13 +347,13 @@ export default function WorksWheel() {
 
       // In static mode, the 4 coins in a row fit comfortably across the screen:
       const staticSize = isMobile
-        ? Math.min(w * 0.20, 74)
+        ? Math.min(w * 0.21, 78)
         : isTablet
         ? Math.min(w * 0.16, 125)
         : Math.min(w * 0.13, h * 0.22, 165);
 
       const staticScale = staticSize / coinSize;
-      const spacing = isMobile ? staticSize * 1.25 : isTablet ? staticSize * 1.4 : staticSize * 1.6;
+      const spacing = isMobile ? staticSize * 1.22 : isTablet ? staticSize * 1.4 : staticSize * 1.6;
       const depth = isMobile ? 1000 : 1300;
 
       return { coinSize, staticScale, spacing, depth };
@@ -374,34 +375,7 @@ export default function WorksWheel() {
       });
     }
 
-    applySizes();
-
-    const ro = new ResizeObserver(() => {
-      applySizes();
-    });
-    ro.observe(stageEl);
-
-    // Scroll runway: 360% gives generous cinematic pacing across all 4 clients
-    const st = ScrollTrigger.create({
-      trigger: containerEl,
-      start: "top top",
-      end: "+=360%",
-      pin: true,
-      anticipatePin: 1,
-      scrub: 1.0,
-      onUpdate: (self) => {
-        const { turn, morph } = progressToTurnAndMorph(self.progress);
-        targetTurn.current = turn;
-        targetMorph.current = morph;
-      },
-    });
-
-    const draw = () => {
-      if (!isRunning || !isVisible) {
-        frameId = 0;
-        return;
-      }
-
+    const drawFrame = () => {
       // Silky smooth interpolation for cinematic pacing
       currentTurn.current += (targetTurn.current - currentTurn.current) * 0.12;
       currentMorph.current += (targetMorph.current - currentMorph.current) * 0.12;
@@ -411,26 +385,31 @@ export default function WorksWheel() {
       const t = currentTurn.current;
       const m = currentMorph.current;
       const { spacing, staticScale } = metrics;
+      const isTouch = (stageEl?.clientWidth || window.innerWidth) < 768;
 
       // Subtle mouse tilt for authentic 3D physical feel
       if (wheelEl) {
-        const tiltX = m * (-currentMouse.current.y * 5);
-        const tiltY = m * (currentMouse.current.x * 5);
+        const tiltX = isTouch ? 0 : m * (-currentMouse.current.y * 5);
+        const tiltY = isTouch ? 0 : m * (currentMouse.current.x * 5);
         wheelEl.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
       }
 
       for (let i = 0; i < count; i++) {
         const card = cardRefs.current[i];
+        const flipper = flipperRefs.current[i];
         if (!card) continue;
 
         const state = calculateCoinState(i, t, m, spacing, staticScale);
 
+        // Position & scale on outer card; 3D Y-rotation kept strictly on inner flipper
+        // so opacity < 1 never flattens transform-style: preserve-3d in Firefox/WebKit.
         card.style.transform =
-          `translateX(${state.x.toFixed(1)}px)` +
-          ` translateY(${state.y.toFixed(1)}px)` +
-          ` translateZ(${state.z.toFixed(1)}px)` +
-          ` rotateY(${state.rotY.toFixed(2)}deg)` +
+          `translate3d(${state.x.toFixed(1)}px, ${state.y.toFixed(1)}px, ${state.z.toFixed(1)}px)` +
           ` scale(${state.scale.toFixed(3)})`;
+
+        if (flipper) {
+          flipper.style.transform = `rotateY(${state.rotY.toFixed(2)}deg)`;
+        }
 
         card.style.opacity = state.opacity.toFixed(3);
         const d = Math.abs(t - i);
@@ -463,7 +442,40 @@ export default function WorksWheel() {
       setActiveItem((prev) => (prev !== near ? near : prev));
       const ringMode = m < 0.4;
       setIsRingView((prev) => (prev !== ringMode ? ringMode : prev));
+    };
 
+    applySizes();
+    drawFrame();
+
+    const ro = new ResizeObserver(() => {
+      applySizes();
+      drawFrame();
+      ScrollTrigger.refresh();
+    });
+    ro.observe(stageEl);
+
+    // Scroll runway: 360% gives generous cinematic pacing across all 4 clients
+    const st = ScrollTrigger.create({
+      trigger: containerEl,
+      start: "top top",
+      end: "+=360%",
+      pin: true,
+      anticipatePin: 1,
+      scrub: 1.0,
+      onUpdate: (self) => {
+        const { turn, morph } = progressToTurnAndMorph(self.progress);
+        targetTurn.current = turn;
+        targetMorph.current = morph;
+      },
+    });
+
+    const draw = () => {
+      if (!isRunning || !isVisible) {
+        frameId = 0;
+        return;
+      }
+
+      drawFrame();
       frameId = requestAnimationFrame(draw);
     };
 
@@ -480,6 +492,7 @@ export default function WorksWheel() {
           const wasVisible = isVisible;
           isVisible = entry.isIntersecting;
           if (!wasVisible && isVisible) {
+            drawFrame();
             startDraw();
           } else if (!isVisible && frameId) {
             cancelAnimationFrame(frameId);
@@ -519,7 +532,7 @@ export default function WorksWheel() {
       className="relative w-full min-h-screen bg-black text-white selection:bg-white selection:text-black overflow-hidden"
     >
       {/* 100vh Full Viewport Stage */}
-      <div className="relative h-screen w-full flex flex-col justify-between overflow-hidden px-6 sm:px-12 md:px-16 lg:px-20 py-8 md:py-10 select-none">
+      <div className="relative h-screen w-full flex flex-col justify-between overflow-hidden px-5 sm:px-12 md:px-16 lg:px-20 py-6 sm:py-8 md:py-10 select-none">
         {/* ── ATMOSPHERIC GENERATED BACKGROUND ── */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <Image
@@ -553,8 +566,8 @@ export default function WorksWheel() {
           ref={stageRef}
           role="region"
           aria-label="3D Client Coins"
-          className="relative z-10 w-full flex-1 my-auto overflow-hidden outline-none flex items-center justify-center"
-          style={{ perspective: "1300px", transformStyle: "preserve-3d" }}
+          className="relative z-10 w-full flex-1 my-auto outline-none flex items-center justify-center"
+          style={{ perspective: "1300px" }}
         >
           {/* 3D Coin Stage Anchor */}
           <div
@@ -573,17 +586,19 @@ export default function WorksWheel() {
                   onClick={() => handleCardClick(i)}
                   className="group absolute cursor-pointer pointer-events-auto select-none"
                   style={{
-                    transformStyle: "preserve-3d",
                     willChange: "transform, opacity",
                   }}
                 >
                   <div
+                    ref={(el) => {
+                      flipperRefs.current[i] = el;
+                    }}
                     className={`relative w-full h-full rounded-full transition-shadow duration-300 ${
                       isActive
                         ? "shadow-[0_0_45px_rgba(34,211,238,0.3)]"
                         : "shadow-[0_15px_35px_rgba(0,0,0,0.85)] hover:shadow-[0_0_25px_rgba(34,211,238,0.2)]"
                     }`}
-                    style={{ transformStyle: "preserve-3d" }}
+                    style={{ transformStyle: "preserve-3d", willChange: "transform" }}
                   >
                     {/* 3D Physical Coin Rim / Edge */}
                     <div
@@ -593,7 +608,7 @@ export default function WorksWheel() {
 
                     {/* ── OBVERSE (FRONT: PURE MINIMAL LOGO MEDALLION) ── */}
                     <div
-                      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden flex items-center justify-center p-8 sm:p-10 border transition-all duration-300 bg-zinc-950/90 ${
+                      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden flex items-center justify-center p-4 sm:p-7 md:p-9 border transition-colors duration-300 bg-zinc-950/90 ${
                         isActive
                           ? "border-cyan-400/80 shadow-[0_0_35px_rgba(34,211,238,0.25)]"
                           : "border-zinc-800 hover:border-zinc-600"
@@ -614,16 +629,15 @@ export default function WorksWheel() {
                       <img
                         src={client.image}
                         alt={client.title}
-                        loading="lazy"
                         decoding="async"
                         draggable={false}
-                        className="relative z-10 max-h-[64%] max-w-[64%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
+                        className="relative z-10 w-[68%] h-[68%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
                       />
                     </div>
 
                     {/* ── REVERSE (BACK: IDENTICAL UPRIGHT LOGO MEDALLION, NEVER MIRRORED) ── */}
                     <div
-                      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden flex items-center justify-center p-8 sm:p-10 border transition-all duration-300 bg-zinc-950/90 ${
+                      className={`absolute inset-0 w-full h-full rounded-full overflow-hidden flex items-center justify-center p-4 sm:p-7 md:p-9 border transition-colors duration-300 bg-zinc-950/90 ${
                         isActive
                           ? "border-cyan-400/80 shadow-[0_0_35px_rgba(34,211,238,0.25)]"
                           : "border-zinc-800"
@@ -644,10 +658,9 @@ export default function WorksWheel() {
                       <img
                         src={client.image}
                         alt={client.title}
-                        loading="lazy"
                         decoding="async"
                         draggable={false}
-                        className="relative z-10 max-h-[64%] max-w-[64%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
+                        className="relative z-10 w-[68%] h-[68%] object-contain select-none pointer-events-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] filter brightness-105"
                       />
                     </div>
                   </div>
@@ -732,7 +745,6 @@ export default function WorksWheel() {
                 <img
                   src={modalClient.image}
                   alt={modalClient.title}
-                  loading="lazy"
                   decoding="async"
                   className="max-h-full max-w-[75%] object-contain drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)] filter brightness-105"
                 />
@@ -775,7 +787,7 @@ export default function WorksWheel() {
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-2 flex items-center justify-between">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
               <a
                 href={modalClient.websiteUrl}
                 target="_blank"

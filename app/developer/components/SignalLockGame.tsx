@@ -241,7 +241,7 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-4 gap-2 mb-3 text-center text-xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-center text-xs">
         <div className="p-1.5 border border-[#14532d]/40">
           <span className="text-[10px] text-[#4ade80]/70 block">level</span>
           <span className="font-bold text-[#00ff66]">0{level}</span>
@@ -270,11 +270,13 @@ export default function SignalLockGame({ onExit }: SignalLockGameProps) {
 
       {/* Dual Waveform Canvas */}
       <div className="relative border border-[#14532d]/50 overflow-hidden mb-3 bg-black">
-        <div className="absolute top-1.5 left-2 z-10 text-[10px] text-[#4ade80]">
-          carrier: {targetFreq.toFixed(2)} kHz / {targetAmp} mV
-        </div>
-        <div className="absolute top-1.5 right-2 z-10 text-[10px] text-[#00ff66]">
-          tuner: {userFreq.toFixed(2)} kHz / {userAmp} mV
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-2 py-1 border-b border-[#14532d]/30 text-[9px] sm:text-[10px]">
+          <span className="text-[#4ade80]">
+            carrier: {targetFreq.toFixed(2)} kHz / {targetAmp} mV
+          </span>
+          <span className="text-[#00ff66]">
+            tuner: {userFreq.toFixed(2)} kHz / {userAmp} mV
+          </span>
         </div>
 
         <canvas ref={canvasRef} width={600} height={160} className="w-full h-40 block" />

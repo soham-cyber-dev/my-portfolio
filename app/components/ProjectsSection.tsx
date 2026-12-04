@@ -121,10 +121,10 @@ export default function ProjectsSection() {
     const handleResize = () => {
       const w = window.innerWidth;
       if (w < 480) {
-        const cardW = Math.min(w - 56, 310);
-        setCardDims({ width: cardW, height: Math.round(cardW * 0.65) });
+        const cardW = Math.min(w - 64, 300);
+        setCardDims({ width: cardW, height: Math.round(cardW * 0.6) });
       } else if (w < 768) {
-        setCardDims({ width: 360, height: 240 });
+        setCardDims({ width: 340, height: 220 });
       } else if (w < 1024) {
         setCardDims({ width: 400, height: 265 });
       } else {
@@ -188,12 +188,7 @@ export default function ProjectsSection() {
     window.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
 
-    const loop = () => {
-      if (!running || !isVisible) {
-        animId = 0;
-        return;
-      }
-
+    const renderFrame = () => {
       currentProgress.current +=
         (targetProgress.current - currentProgress.current) * 0.14;
       currentMouse.current.x +=
@@ -204,6 +199,9 @@ export default function ProjectsSection() {
       const prog = currentProgress.current;
       const mx = currentMouse.current.x;
       const my = currentMouse.current.y;
+      const vw = window.innerWidth;
+      const isMobile = vw < 640;
+      const isTablet = vw < 1024;
 
       let domain = 0;
       if (prog <= 0.20) {
@@ -225,7 +223,7 @@ export default function ProjectsSection() {
         const absDiff = Math.abs(diff);
 
         const opacity = Math.max(0, 1 - Math.pow(absDiff, 1.4));
-        const translateY = -diff * 32;
+        const translateY = -diff * (isMobile ? 20 : 32);
         const blur = Math.max(0, absDiff * 6 - 0.5);
 
         el.style.opacity = `${opacity.toFixed(3)}`;
@@ -237,10 +235,10 @@ export default function ProjectsSection() {
 
       // Subtle mouse parallax on card stage
       if (stageRef.current) {
-        const tiltX = -my * 5;
-        const tiltY = mx * 5;
-        const shiftX = mx * 10;
-        const shiftY = my * 10;
+        const tiltX = isMobile ? 0 : -my * 5;
+        const tiltY = isMobile ? 0 : mx * 5;
+        const shiftX = isMobile ? 0 : mx * 10;
+        const shiftY = isMobile ? 0 : my * 10;
         stageRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
       }
 
@@ -250,10 +248,12 @@ export default function ProjectsSection() {
         glowRef.current.style.transform = `translate3d(${glowX.toFixed(1)}px, ${glowY.toFixed(1)}px, 0)`;
       }
 
-      // 3D Card Kinematics
-      const distX = 38;
-      const distY = 34;
-      const dropDistance = cardDims.height + 110;
+      // 3D Card Kinematics (scaled for mobile so cards never clip off-screen)
+      const distX = isMobile ? 12 : isTablet ? 24 : 38;
+      const distY = isMobile ? 10 : isTablet ? 20 : 34;
+      const baseOffsetX = isMobile ? -distX : 0;
+      const baseOffsetY = isMobile ? distY : 0;
+      const dropDistance = isMobile ? cardDims.height + 54 : cardDims.height + 110;
 
       cardsRef.current.forEach((el, idx) => {
         if (!el) return;
@@ -262,7 +262,7 @@ export default function ProjectsSection() {
         let y = 0;
         let z = 0;
         let zIndex = 10;
-        let skewY = 4.5;
+        let skewY = isMobile ? 2.5 : 4.5;
         let scale = 1;
 
         if (domain <= 1.0) {
@@ -273,7 +273,7 @@ export default function ProjectsSection() {
             y = dropDistance * drop - distY * 2 * t;
             z = -distX * 3.2 * t - 35 * drop;
             zIndex = t < 0.48 ? 12 : 7;
-            skewY = 4.5 + 2.5 * drop;
+            skewY = (isMobile ? 2.5 : 4.5) + 2.5 * drop;
             scale = 1 - 0.04 * t;
           } else if (idx === 1) {
             x = distX * (1 - t);
@@ -296,7 +296,7 @@ export default function ProjectsSection() {
             y = dropDistance * drop - distY * 2 * t;
             z = -distX * 3.2 * t - 35 * drop;
             zIndex = t < 0.48 ? 12 : 7;
-            skewY = 4.5 + 2.5 * drop;
+            skewY = (isMobile ? 2.5 : 4.5) + 2.5 * drop;
             scale = 1 - 0.04 * t;
           } else if (idx === 2) {
             x = distX * (1 - t);
@@ -313,17 +313,25 @@ export default function ProjectsSection() {
           }
         }
 
-        el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) skewY(${skewY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        el.style.transform = `translate3d(calc(-50% + ${(x + baseOffsetX).toFixed(1)}px), calc(-50% + ${(y + baseOffsetY).toFixed(1)}px), ${z.toFixed(1)}px) skewY(${skewY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         el.style.zIndex = `${zIndex}`;
 
         const img = cardImgRefs.current[idx];
         if (img) {
-          const imgX = -mx * 10;
-          const imgY = -my * 8;
+          const imgX = isMobile ? 0 : -mx * 10;
+          const imgY = isMobile ? 0 : -my * 8;
           img.style.transform = `translate3d(${imgX.toFixed(1)}px, ${imgY.toFixed(1)}px, 0) scale(1.06)`;
         }
       });
+    };
 
+    const loop = () => {
+      if (!running || !isVisible) {
+        animId = 0;
+        return;
+      }
+
+      renderFrame();
       animId = requestAnimationFrame(loop);
     };
 
@@ -341,6 +349,7 @@ export default function ProjectsSection() {
           isVisible = entry.isIntersecting;
           if (!wasVisible && isVisible) {
             updateProgress();
+            renderFrame();
             startLoop();
           } else if (!isVisible && animId) {
             cancelAnimationFrame(animId);
@@ -353,6 +362,7 @@ export default function ProjectsSection() {
     }
 
     updateProgress();
+    renderFrame();
     startLoop();
 
     return () => {
@@ -382,7 +392,7 @@ export default function ProjectsSection() {
       <div className="pointer-events-none absolute bottom-1/4 left-1/4 w-[420px] h-[280px] bg-zinc-800/15 blur-[120px] rounded-full" />
 
       {/* Pinned Sticky Viewport */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden bg-black flex flex-col justify-between px-6 sm:px-12 md:px-16 lg:px-20 py-10 md:py-14 select-none">
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-black flex flex-col justify-between px-5 sm:px-12 md:px-16 lg:px-20 py-6 sm:py-10 md:py-14 select-none">
         {/* ── ATMOSPHERIC ARCHITECTURAL BACKGROUND ── */}
         <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <Image
@@ -410,28 +420,28 @@ export default function ProjectsSection() {
         </div>
 
         {/* Main Content Area */}
-        <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-14 items-center my-auto">
+        <div className="relative z-10 w-full max-w-6xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-14 items-center my-auto py-2 sm:py-0">
           {/* Left Column: Continuous Cross-Fade Project Information */}
-          <div className="order-2 lg:order-1 lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[300px] flex items-center">
+          <div className="order-2 lg:order-1 lg:col-span-5 relative min-h-[250px] sm:min-h-[270px] lg:min-h-[300px] flex items-center">
             {PROJECTS.map((proj, idx) => (
               <div
                 key={proj.id}
                 ref={(el) => {
                   textGroupRefs.current[idx] = el;
                 }}
-                className="absolute inset-0 flex flex-col justify-center space-y-6 will-change-transform"
+                className="absolute inset-0 flex flex-col justify-start lg:justify-center space-y-3 sm:space-y-5 lg:space-y-6 will-change-transform"
                 style={{
                   opacity: idx === 0 ? 1 : 0,
                   transform: idx === 0 ? "none" : "translate3d(0, 32px, 0)",
                 }}
               >
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-[10px] font-mono tracking-widest text-cyan-400 uppercase mb-3">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-[10px] font-mono tracking-widest text-cyan-400 uppercase mb-2 sm:mb-3">
                     <span className="w-1 h-1 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.8)]" />
                     <span>{proj.category}</span>
                   </div>
 
-                  <h3 className="font-hero text-4xl sm:text-5xl md:text-6xl text-white tracking-tight uppercase leading-[0.88] drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
+                  <h3 className="font-hero text-3xl sm:text-5xl md:text-6xl text-white tracking-tight uppercase leading-[0.88] drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
                     {proj.title}
                   </h3>
                 </div>
@@ -440,21 +450,21 @@ export default function ProjectsSection() {
                   {proj.description}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-0.5 sm:pt-1">
                   {proj.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-900/80 border border-zinc-800/80 text-zinc-300 hover:border-zinc-700 transition-colors"
+                      className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-[11px] font-mono bg-zinc-900/80 border border-zinc-800/80 text-zinc-300 hover:border-zinc-700 transition-colors"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
 
-                <div className="pt-2 flex items-center gap-4">
+                <div className="pt-1 sm:pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
                   <button
                     onClick={() => setModalProject(proj)}
-                    className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-mono text-xs tracking-wider uppercase transition-all duration-200 active:scale-95 shadow-lg hover:border-zinc-500 cursor-pointer"
+                    className="group relative inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-mono text-[11px] sm:text-xs tracking-wider uppercase transition-all duration-200 active:scale-95 shadow-lg hover:border-zinc-500 cursor-pointer"
                   >
                     <span>Inspect Project</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 text-cyan-400" />
@@ -464,7 +474,7 @@ export default function ProjectsSection() {
                     href={proj.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-transparent hover:border-zinc-800 text-zinc-400 hover:text-white font-mono text-xs tracking-wider uppercase transition-colors"
+                    className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-transparent hover:border-zinc-800 text-zinc-400 hover:text-white font-mono text-[11px] sm:text-xs tracking-wider uppercase transition-colors"
                   >
                     <GithubIcon className="w-3.5 h-3.5" />
                     <span>Source</span>
@@ -503,16 +513,15 @@ export default function ProjectsSection() {
                     }}
                     className="absolute top-1/2 left-1/2 rounded-2xl border border-zinc-700/80 bg-zinc-950 shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(34,211,238,0.06)] hover:border-cyan-400/70 hover:shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(34,211,238,0.18)] transition-colors duration-300 cursor-pointer overflow-hidden group will-change-transform"
                   >
-                    <div className="relative w-full h-full flex flex-col pointer-events-auto overflow-hidden">
+                    <div className="relative w-full h-full pointer-events-auto overflow-hidden">
                       <img
                         ref={(el) => {
                           cardImgRefs.current[idx] = el;
                         }}
                         src={proj.image}
                         alt={proj.title}
-                        loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover object-top filter brightness-[0.94] contrast-[1.06] transition-transform duration-300 ease-out will-change-transform"
+                        className="absolute inset-0 w-full h-full object-cover object-top filter brightness-[0.94] contrast-[1.06] will-change-transform"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent pointer-events-none" />
 
@@ -573,7 +582,6 @@ export default function ProjectsSection() {
               <img
                 src={modalProject.image}
                 alt={modalProject.title}
-                loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover object-top"
               />
@@ -611,8 +619,8 @@ export default function ProjectsSection() {
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-2 flex items-center justify-between">
-              <div className="flex items-center gap-4">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                 <a
                   href={modalProject.github}
                   target="_blank"

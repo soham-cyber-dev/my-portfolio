@@ -51,7 +51,6 @@ export function IdentityOutput() {
           <img
             src={identity.portrait}
             alt={identity.operator}
-            loading="lazy"
             decoding="async"
             className="w-full h-full object-cover object-top"
           />
@@ -163,7 +162,6 @@ export function ClientsOutput() {
               <img
                 src={c.image}
                 alt={c.title}
-                loading="lazy"
                 decoding="async"
                 className="max-h-full max-w-full object-contain filter brightness-110"
               />
@@ -231,7 +229,7 @@ export function ExperienceOutput() {
 
       <div className="space-y-2.5 pl-1">
         <div className="space-y-0.5">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-[#e2fbe8] font-bold">Tech Lead</span>
             <span className="text-[#86efac]/80">@ Google Developer Groups, UEM Kolkata</span>
             <span className="text-[#00ff66] text-[10px] ml-auto">[Active]</span>
@@ -242,7 +240,7 @@ export function ExperienceOutput() {
         </div>
 
         <div className="space-y-0.5">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-[#e2fbe8] font-bold">Full-Stack Software Architecture</span>
             <span className="text-[#00ff66] text-[10px] ml-auto">[Production]</span>
           </div>
